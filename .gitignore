@@ -1,3 +1,6 @@
 # Local ChatGPT export raw data — never commit (privacy)
 chatgpt-export-source/
 .work/
+
+# PDF build fonts (copied from system at build time)
+.pdf-fonts/
