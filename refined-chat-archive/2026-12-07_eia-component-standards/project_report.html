@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIA Component Standards — Complete Engineering Guide</title>
+<style>
+@font-face { font-family: 'DejaVu'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans.ttf'); }
+@font-face { font-family: 'DejaVu'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans-Bold.ttf'); }
+@font-face { font-family: 'DejaVuMono'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono.ttf'); }
+@font-face { font-family: 'DejaVuMono'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono-Bold.ttf'); }
+
+@page { size: A4; margin: 1.4cm 1.3cm 1.5cm 1.3cm; }
+
+body {
+  font-family: 'DejaVu', 'Segoe UI', Arial, sans-serif;
+  font-size: 9.5pt; line-height: 1.45; color: #1c1c1c;
+  max-width: 19cm; margin: 0 auto; padding: 18px;
+}
+h1 { font-size: 19pt; color: #123a6b; line-height: 1.25; margin: 0 0 8px 0;
+     border-bottom: 2.5px solid #123a6b; padding-bottom: 8px; }
+h2 { font-size: 13.5pt; color: #14508f; margin: 20px 0 8px 0;
+     border-bottom: 1px solid #c5d6ea; padding-bottom: 4px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1c5e9e; margin: 14px 0 6px 0; page-break-after: avoid; }
+p  { margin: 5px 0; text-align: justify; }
+ul, ol { margin: 5px 0 8px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+strong { color: #0f2f57; }
+code { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 8.5pt;
+       background: #eef1f5; padding: 0 2px; }
+pre { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 7.6pt;
+      background: #f4f6f8; border: 0.7px solid #d4dbe4; border-left: 3px solid #14508f;
+      padding: 7px 8px; white-space: pre-wrap; word-wrap: break-word;
+      page-break-inside: avoid; line-height: 1.3; }
+pre code { background: none; padding: 0; font-size: 7.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px 0;
+        font-size: 8.3pt; page-break-inside: avoid; }
+th { background: #dce7f4; color: #0f2f57; border: 0.7px solid #8fa8c4;
+     padding: 4px 6px; text-align: left; }
+td { border: 0.7px solid #aebfd4; padding: 3.6px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f9fc; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6;
+             border-left: 3px solid #e0a800; color: #4a3c10; }
+hr { border: none; border-top: 1px solid #ccd6e2; margin: 16px 0; }
+a { color: #14508f; }
+</style>
+</head>
+<body>
+<h1>EIA Component Standards — Complete Engineering Guide</h1>
+<p><strong>Document type:</strong> Publication-grade technical guide refined from a complete chat
+<strong>Domain:</strong> Electronic component standards · EIA/JEDEC · passive components · SMD packaging · power &amp; voltage standards
+<strong>Source:</strong> User-pasted chat — opening question: "mqtt, tcp ip , udp , webserver iot cloud explain all how to implement" followed by the full EIA Standards exposition (responder: Max)
+<strong>Refined:</strong> 2026-12-07</p>
+<hr>
+<h2>1. Abstract</h2>
+<p>This report refines the pasted chat into a complete engineering reference on <strong>EIA (Electronic Industries Alliance) component standards</strong>. It covers the full standards architecture: the E-series preferred-number system for resistor and capacitor values (E6 through E192, with complete value tables), 4-band and 5-band resistor color codes, SMD marking codes (3-digit, 4-digit, EIA-96), capacitor marking/tolerance/voltage codes and polarity rules, SMD package standards (chip sizes, transistor and IC packages with the SOT-23 pin configuration), diode packages and the JEDEC/JIS/Pro Electron numbering systems, resistor power ratings with the 50% derating rule, logic and RS-232/422/485 voltage standards, plus complete quick-reference selection tables — with advantages, disadvantages, precautions, enhancements, future-proofing, the user's asked questions, and every ambiguity in the source flagged. The chat's opening question (MQTT/TCP-IP/UDP/WebServer/IoT Cloud implementation) is recorded verbatim as an <strong>open, unanswered question</strong> — the pasted content addresses EIA standards only (Flag F1).</p>
+<hr>
+<h2>2. Aim, Objectives, and Scope</h2>
+<h3>2.1 Aim</h3>
+<p>To produce a single, complete, cross-format reference for <strong>EIA component standards</strong> — how component values, tolerances, packages, markings, power ratings, and voltage levels are standardized so that parts are universally compatible, consistent, interchangeable between manufacturers, and predictable in availability and design.</p>
+<h3>2.2 Objectives</h3>
+<ol>
+<li>Define EIA (Electronic Industries Alliance) and what its standards govern.</li>
+<li>Document the E-series preferred-number system with complete value tables (E6, E12, E24, E48, E96) and the E192 tier.</li>
+<li>Specify resistor color-code reading (4-band and 5-band) with worked examples and memory aids.</li>
+<li>Specify SMD resistor marking codes (3-digit, 4-digit, EIA-96) with decode formulas.</li>
+<li>Document capacitor value series, marking codes, tolerance/voltage letter codes, and polarity rules (electrolytic vs tantalum).</li>
+<li>Document SMD package standards: chip sizes, transistor packages, IC packages, pin configurations, and pitch/hand-solderability limits.</li>
+<li>Document diode packages (through-hole and SMD, including MELF) and the three numbering systems: JEDEC, JIS, Pro Electron.</li>
+<li>Document resistor power ratings, the derating rule, and power-calculation procedure with worked examples.</li>
+<li>Document standard logic voltage levels and EIA RS serial-communication standards.</li>
+<li>Deliver quick-reference selection tables, the user's questions and doubts, advantages/disadvantages, precautions, enhancements, future-proofing, and flagged source issues.</li>
+</ol>
+<h3>2.3 Scope</h3>
+<p><strong>In scope (covered by the source chat):</strong> resistor value series, color codes, SMD codes, capacitor standards, SMD packaging, diode/transistor naming, power ratings, logic/serial voltage standards, and selection guidance.</p>
+<p><strong>Out of scope of the pasted content:</strong> the opening question about implementing MQTT, TCP/IP, UDP, web servers, and IoT clouds — see §3 and Flag F1.</p>
+<hr>
+<h2>3. Originating User Question (Open)</h2>
+<p><strong>Asked in the chat (verbatim):</strong></p>
+<blockquote>
+<p>mqtt, tcp ip , udp , webserver iot cloud explain all how to implement</p>
+</blockquote>
+<p><strong>Status:</strong> This question appears at the head of the paste, but the content that follows (responder: <strong>Max</strong>) explains <strong>EIA component standards</strong>, not network/IoT-cloud implementation. The networking question is therefore <strong>unanswered in this source</strong> and is carried forward as an open item (Flag F1). No MQTT/TCP/IP/UDP/web-server material has been invented here per the no-invention rule.</p>
+<hr>
+<h2>4. Theory — What EIA Is and Why It Matters</h2>
+<h3>4.1 Definition</h3>
+<ul>
+<li><strong>EIA = Electronic Industries Alliance</strong></li>
+<li>Now part of: <strong>JEDEC, TIA, and other standards bodies</strong></li>
+</ul>
+<h3>4.2 What EIA Standards Define</h3>
+<ul>
+<li>Component values (resistors, capacitors)</li>
+<li>Package sizes (SMD footprints)</li>
+<li>Component naming (transistors, diodes)</li>
+<li>Tolerances and series</li>
+</ul>
+<h3>4.3 Why EIA Standards Matter</h3>
+<ul>
+<li>✓ Universal compatibility worldwide</li>
+<li>✓ Consistent component values</li>
+<li>✓ Interchangeable between manufacturers</li>
+<li>✓ Predictable availability</li>
+<li>✓ Easier circuit design</li>
+</ul>
+<hr>
+<h2>5. Resistor Value Series (E-Series)</h2>
+<h3>5.1 The E-Series System</h3>
+<p><strong>E-Series = Preferred Number Series.</strong> Each series divides a decade into equal log steps.</p>
+<pre><code class="language-text">Formula: Value = 10^(n/E)
+where n = step number, E = series number
+</code></pre>
+<p><strong>Available Series:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Tolerance</th>
+<th>Values per decade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E6</td>
+<td>±20%</td>
+<td>6 values</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>±10%</td>
+<td>12 values</td>
+</tr>
+<tr>
+<td>E24</td>
+<td>±5%</td>
+<td>24 values</td>
+</tr>
+<tr>
+<td>E48</td>
+<td>±2%</td>
+<td>48 values</td>
+</tr>
+<tr>
+<td>E96</td>
+<td>±1%</td>
+<td>96 values</td>
+</tr>
+<tr>
+<td>E192</td>
+<td>±0.5%</td>
+<td>192 values</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 E6 Series (±20% Tolerance)</h3>
+<p>Only 6 values per decade:</p>
+<pre><code class="language-text">1.0  1.5  2.2  3.3  4.7  6.8
+</code></pre>
+<p>Full range examples:</p>
+<table>
+<thead>
+<tr>
+<th>Decade</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base</td>
+<td>1.0 · 1.5 · 2.2 · 3.3 · 4.7 · 6.8</td>
+</tr>
+<tr>
+<td>×10</td>
+<td>10 · 15 · 22 · 33 · 47 · 68</td>
+</tr>
+<tr>
+<td>×100</td>
+<td>100 · 150 · 220 · 330 · 470 · 680</td>
+</tr>
+<tr>
+<td>×1k</td>
+<td>1k · 1.5k · 2.2k · 3.3k · 4.7k · 6.8k</td>
+</tr>
+<tr>
+<td>×10k</td>
+<td>10k · 15k · 22k · 33k · 47k · 68k</td>
+</tr>
+<tr>
+<td>×100k</td>
+<td>100k · 150k · 220k · 330k · 470k · 680k</td>
+</tr>
+<tr>
+<td>×1M</td>
+<td>1M · 1.5M · 2.2M · 3.3M · 4.7M · 6.8M</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why these numbers?</strong> Each step × √10 (approx) = next value:</p>
+<pre><code class="language-text">1.0 × 1.47 = 1.47 ≈ 1.5
+1.5 × 1.47 = 2.21 ≈ 2.2
+2.2 × 1.47 = 3.23 ≈ 3.3
+3.3 × 1.47 = 4.85 ≈ 4.7
+4.7 × 1.47 = 6.91 ≈ 6.8
+6.8 × 1.47 = 10.0 ✓ (next decade!)
+</code></pre>
+<p><em>(See Flag F2 regarding the "× √10" wording versus the ×1.47 steps used.)</em></p>
+<h3>5.3 E12 Series (±10% Tolerance)</h3>
+<p>12 values per decade:</p>
+<pre><code class="language-text">1.0  1.2  1.5  1.8  2.2  2.7
+3.3  3.9  4.7  5.6  6.8  8.2
+</code></pre>
+<p>Full range:</p>
+<table>
+<thead>
+<tr>
+<th>Decade</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base</td>
+<td>1.0 · 1.2 · 1.5 · 1.8 · 2.2 · 2.7 · 3.3 · 3.9 · 4.7 · 5.6 · 6.8 · 8.2</td>
+</tr>
+<tr>
+<td>×10</td>
+<td>10 · 12 · 15 · 18 · 22 · 27 · 33 · 39 · 47 · 56 · 68 · 82</td>
+</tr>
+<tr>
+<td>×100</td>
+<td>100 · 120 · 150 · 180 · 220 · 270 · 330 · 390 · 470 · 560 · 680 · 820</td>
+</tr>
+<tr>
+<td>×1k</td>
+<td>1k · 1.2k · 1.5k · 1.8k · 2.2k · 2.7k · 3.3k · 3.9k · 4.7k · 5.6k · 6.8k · 8.2k</td>
+</tr>
+<tr>
+<td>×10k</td>
+<td>10k · 12k · 15k · 18k · 22k · 27k · 33k · 39k · 47k · 56k · 68k · 82k</td>
+</tr>
+<tr>
+<td>×100k</td>
+<td>100k · 120k · 150k · 180k · 220k · 270k · 330k · 390k · 470k · 560k · 680k · 820k</td>
+</tr>
+<tr>
+<td>×1M</td>
+<td>1M · 1.2M · 1.5M · 1.8M · 2.2M · 2.7M · 3.3M · 3.9M · 4.7M · 5.6M · 6.8M · 8.2M</td>
+</tr>
+</tbody>
+</table>
+<p>Most common series for:</p>
+<ul>
+<li>✓ General hobby electronics</li>
+<li>✓ Most resistor assortment kits</li>
+<li>✓ Non-critical circuits</li>
+<li>✓ Pull-up / pull-down resistors</li>
+<li>✓ LED current limiting</li>
+</ul>
+<h3>5.4 E24 Series (±5% Tolerance)</h3>
+<p>24 values per decade:</p>
+<pre><code class="language-text">1.0  1.1  1.2  1.3  1.5  1.6
+1.8  2.0  2.2  2.4  2.7  3.0
+3.3  3.6  3.9  4.3  4.7  5.1
+5.6  6.2  6.8  7.5  8.2  9.1
+</code></pre>
+<p>Full common range:</p>
+<table>
+<thead>
+<tr>
+<th>Decade</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>×10</td>
+<td>10 · 11 · 12 · 13 · 15 · 16 · 18 · 20 · 22 · 24 · 27 · 30</td>
+</tr>
+<tr>
+<td>×100</td>
+<td>33 · 36 · 39 · 43 · 47 · 51 · 56 · 62 · 68 · 75 · 82 · 90</td>
+</tr>
+<tr>
+<td>×1k</td>
+<td>100 · 110 · 120 · 130 · 150 · 160 · 180 · 200 · 220 · 240 · 270 · 300</td>
+</tr>
+<tr>
+<td>×10k</td>
+<td>330 · 360 · 390 · 430 · 470 · 510 · 560 · 620 · 680 · 750 · 820 · 910</td>
+</tr>
+<tr>
+<td>×100k</td>
+<td>1k · 1.1k · 1.2k · 1.3k · 1.5k · 1.6k · 1.8k · 2.0k · 2.2k · 2.4k · 2.7k · 3.0k</td>
+</tr>
+<tr>
+<td>×1M</td>
+<td>3.3k · 3.6k · 3.9k · 4.3k · 4.7k · 5.1k · 5.6k · 6.2k · 6.8k · 7.5k · 8.2k · 9.1k</td>
+</tr>
+<tr>
+<td>×10M</td>
+<td>10k · 11k · 12k · 13k · 15k · 16k · 18k · 20k · 22k · 24k · 27k · 30k</td>
+</tr>
+<tr>
+<td>×100M</td>
+<td>33k · 36k · 39k · 43k · 47k · 51k · 56k · 62k · 68k · 75k · 82k · 91k</td>
+</tr>
+<tr>
+<td>×1G</td>
+<td>100k · 110k · 120k · 130k · 150k · 160k · 180k · 200k · 220k · 240k · 270k · 300k</td>
+</tr>
+<tr>
+<td>×10G</td>
+<td>330k · 360k · 390k · 430k · 470k · 510k · 560k · 620k · 680k · 750k · 820k · 910k</td>
+</tr>
+<tr>
+<td>×100G</td>
+<td>1M · 1.1M · 1.2M · 1.3M · 1.5M · 1.6M · 1.8M · 2.0M · 2.2M · 2.4M · 2.7M · 3.0M</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Source table ends at 3.0M — see Flag F3.)</em></p>
+<p>Most common series for:</p>
+<ul>
+<li>✓ Standard resistor kits</li>
+<li>✓ Audio circuits</li>
+<li>✓ Amplifier design</li>
+<li>✓ Most professional circuits</li>
+</ul>
+<h3>5.5 E48 Series (±2% Tolerance)</h3>
+<p>48 values per decade (precision resistors):</p>
+<pre><code class="language-text">1.00 1.05 1.10 1.15 1.21 1.27
+1.33 1.40 1.47 1.54 1.62 1.69
+1.78 1.87 1.96 2.05 2.15 2.26
+2.37 2.49 2.61 2.74 2.87 3.01
+3.16 3.32 3.48 3.65 3.83 4.02
+4.22 4.42 4.64 4.87 5.11 5.36
+5.62 5.90 6.19 6.49 6.81 7.15
+7.50 7.87 8.25 8.66 9.09 9.53
+</code></pre>
+<p>Used for: precision instrumentation · measurement circuits · calibrated amplifiers.</p>
+<h3>5.6 E96 Series (±1% Tolerance)</h3>
+<p>96 values per decade (high precision):</p>
+<pre><code class="language-text">1.00 1.02 1.05 1.07 1.10 1.13
+1.15 1.18 1.21 1.24 1.27 1.30
+1.33 1.37 1.40 1.43 1.47 1.50
+1.54 1.58 1.62 1.65 1.69 1.74
+1.78 1.82 1.87 1.91 1.96 2.00
+2.05 2.10 2.15 2.21 2.26 2.32
+2.37 2.43 2.49 2.55 2.61 2.67
+2.74 2.80 2.87 2.94 3.01 3.09
+3.16 3.24 3.32 3.40 3.48 3.57
+3.65 3.74 3.83 3.92 4.02 4.12
+4.22 4.32 4.42 4.53 4.64 4.75
+4.87 4.99 5.11 5.23 5.36 5.49
+5.62 5.76 5.90 6.04 6.19 6.34
+6.49 6.65 6.81 6.98 7.15 7.32
+7.50 7.68 7.87 8.06 8.25 8.45
+8.66 8.87 9.09 9.31 9.53 9.76
+</code></pre>
+<p>Used for: precision analog design · instrumentation · DAC/ADC reference networks · medical electronics.</p>
+<h3>5.7 E192 Tier (±0.5%)</h3>
+<p>Referenced in the series table and quick-reference (192 values per decade; used for calibration, medical, military work). The source does not tabulate E192 values (Flag F4).</p>
+<hr>
+<h2>6. Resistor Color Codes</h2>
+<h3>6.1 4-Band Color Code</h3>
+<p><strong>Color Code Table:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Color</th>
+<th>Digit</th>
+<th>Multiplier</th>
+<th>Tolerance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Black</td>
+<td>0</td>
+<td>×1</td>
+<td></td>
+</tr>
+<tr>
+<td>Brown</td>
+<td>1</td>
+<td>×10</td>
+<td>±1%</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>2</td>
+<td>×100</td>
+<td>±2%</td>
+</tr>
+<tr>
+<td>Orange</td>
+<td>3</td>
+<td>×1,000</td>
+<td></td>
+</tr>
+<tr>
+<td>Yellow</td>
+<td>4</td>
+<td>×10,000</td>
+<td></td>
+</tr>
+<tr>
+<td>Green</td>
+<td>5</td>
+<td>×100,000</td>
+<td>±0.5%</td>
+</tr>
+<tr>
+<td>Blue</td>
+<td>6</td>
+<td>×1,000,000</td>
+<td>±0.25%</td>
+</tr>
+<tr>
+<td>Violet</td>
+<td>7</td>
+<td>×10M</td>
+<td>±0.1%</td>
+</tr>
+<tr>
+<td>Gray</td>
+<td>8</td>
+<td>×100M</td>
+<td>±0.05%</td>
+</tr>
+<tr>
+<td>White</td>
+<td>9</td>
+<td>×1B</td>
+<td></td>
+</tr>
+<tr>
+<td>Gold</td>
+<td></td>
+<td>×0.1</td>
+<td>±5%</td>
+</tr>
+<tr>
+<td>Silver</td>
+<td></td>
+<td>×0.01</td>
+<td>±10%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4-Band Reading:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Band 1</th>
+<th>Band 2</th>
+<th>Band 3</th>
+<th>Band 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digit</td>
+<td>Digit</td>
+<td>Multiplier</td>
+<td>Tolerance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong> Brown Black Red Gold = 1 0 ×100 ±5% = <strong>1000 Ω = 1 kΩ ±5%</strong></p>
+<p><strong>Memory Aid:</strong> BB ROY of Great Britain Very Good Wife</p>
+<pre><code class="language-text">B  B  R  O  Y     G     B    V    G    W
+0  1  2  3  4     5     6    7    8    9
+</code></pre>
+<p><strong>Common Values Quick Reference (4-band ±5%):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Color Bands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 Ω</td>
+<td>Brown Black Black Gold</td>
+</tr>
+<tr>
+<td>47 Ω</td>
+<td>Yellow Violet Black Gold</td>
+</tr>
+<tr>
+<td>100 Ω</td>
+<td>Brown Black Brown Gold</td>
+</tr>
+<tr>
+<td>220 Ω</td>
+<td>Red Red Brown Gold</td>
+</tr>
+<tr>
+<td>330 Ω</td>
+<td>Orange Orange Brown Gold</td>
+</tr>
+<tr>
+<td>470 Ω</td>
+<td>Yellow Violet Brown Gold</td>
+</tr>
+<tr>
+<td>1 kΩ</td>
+<td>Brown Black Red Gold</td>
+</tr>
+<tr>
+<td>2.2 kΩ</td>
+<td>Red Red Red Gold</td>
+</tr>
+<tr>
+<td>4.7 kΩ</td>
+<td>Yellow Violet Red Gold</td>
+</tr>
+<tr>
+<td>10 kΩ</td>
+<td>Brown Black Orange Gold</td>
+</tr>
+<tr>
+<td>22 kΩ</td>
+<td>Red Red Orange Gold</td>
+</tr>
+<tr>
+<td>47 kΩ</td>
+<td>Yellow Violet Orange Gold</td>
+</tr>
+<tr>
+<td>100 kΩ</td>
+<td>Brown Black Yellow Gold</td>
+</tr>
+<tr>
+<td>220 kΩ</td>
+<td>Red Red Yellow Gold</td>
+</tr>
+<tr>
+<td>470 kΩ</td>
+<td>Yellow Violet Yellow Gold</td>
+</tr>
+<tr>
+<td>1 MΩ</td>
+<td>Brown Black Green Gold</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 5-Band Color Code (Precision ±1%)</h3>
+<table>
+<thead>
+<tr>
+<th>Band 1</th>
+<th>Band 2</th>
+<th>Band 3</th>
+<th>Band 4</th>
+<th>Band 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digit</td>
+<td>Digit</td>
+<td>Digit</td>
+<td>Multiplier</td>
+<td>Tolerance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example 1:</strong> Brown Black Black Brown Brown = 1 0 0 ×10 ±1% = <strong>1000 Ω = 1 kΩ ±1%</strong>
+<strong>Example 2:</strong> Red Red Black Black Brown = 2 2 0 ×1 ±1% = <strong>220 Ω ±1%</strong></p>
+<h3>6.3 SMD Resistor Codes</h3>
+<p><strong>3-Digit Code (±5%):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>10 × 10^0 = 10 Ω</td>
+</tr>
+<tr>
+<td>220</td>
+<td>22 × 10^0 = 22 Ω</td>
+</tr>
+<tr>
+<td>471</td>
+<td>47 × 10^1 = 470 Ω</td>
+</tr>
+<tr>
+<td>102</td>
+<td>10 × 10^2 = 1 kΩ</td>
+</tr>
+<tr>
+<td>222</td>
+<td>22 × 10^2 = 2.2 kΩ</td>
+</tr>
+<tr>
+<td>472</td>
+<td>47 × 10^2 = 4.7 kΩ</td>
+</tr>
+<tr>
+<td>103</td>
+<td>10 × 10^3 = 10 kΩ</td>
+</tr>
+<tr>
+<td>473</td>
+<td>47 × 10^3 = 47 kΩ</td>
+</tr>
+<tr>
+<td>104</td>
+<td>10 × 10^4 = 100 kΩ</td>
+</tr>
+<tr>
+<td>105</td>
+<td>10 × 10^5 = 1 MΩ</td>
+</tr>
+<tr>
+<td>000</td>
+<td>0 Ω (jumper)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Formula:</strong> First 2 digits + 3rd digit zeros — e.g., <code>102 = 10 + 00 = 1000 Ω = 1 kΩ</code>.</p>
+<p><strong>4-Digit Code (±1%):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000</td>
+<td>100 × 10^0 = 100 Ω</td>
+</tr>
+<tr>
+<td>2200</td>
+<td>220 × 10^0 = 220 Ω</td>
+</tr>
+<tr>
+<td>4701</td>
+<td>470 × 10^1 = 4.7 kΩ</td>
+</tr>
+<tr>
+<td>1002</td>
+<td>100 × 10^2 = 10 kΩ</td>
+</tr>
+<tr>
+<td>4702</td>
+<td>470 × 10^2 = 47 kΩ</td>
+</tr>
+<tr>
+<td>1003</td>
+<td>100 × 10^3 = 100 kΩ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>EIA-96 Code (±1% SMD):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Format</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 digits</td>
+<td>E-Series #</td>
+<td>01 = 100 Ω</td>
+</tr>
+<tr>
+<td>+ letter</td>
+<td>+ multiplier</td>
+<td>01A = 100 × 1 = 100 Ω · 01B = 100 × 10 = 1 kΩ · 01C = 100 × 100 = 10 kΩ</td>
+</tr>
+</tbody>
+</table>
+<p>Letters: A = ×1 · B = ×10 · C = ×100 · D = ×1k · E = ×10k · F = ×100k · X = ×0.1 · Y = ×0.01</p>
+<p><strong>EIA-96 Full Table (partial, as given):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Value</th>
+<th>Code</th>
+<th>Value</th>
+<th>Code</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>100</td>
+<td>25</td>
+<td>178</td>
+<td>49</td>
+<td>316</td>
+</tr>
+<tr>
+<td>02</td>
+<td>102</td>
+<td>26</td>
+<td>182</td>
+<td>50</td>
+<td>324</td>
+</tr>
+<tr>
+<td>03</td>
+<td>105</td>
+<td>27</td>
+<td>187</td>
+<td>51</td>
+<td>332</td>
+</tr>
+<tr>
+<td>04</td>
+<td>107</td>
+<td>28</td>
+<td>191</td>
+<td>52</td>
+<td>340</td>
+</tr>
+<tr>
+<td>05</td>
+<td>110</td>
+<td>29</td>
+<td>196</td>
+<td>53</td>
+<td>348</td>
+</tr>
+<tr>
+<td>06</td>
+<td>113</td>
+<td>30</td>
+<td>200</td>
+<td>54</td>
+<td>357</td>
+</tr>
+<tr>
+<td>07</td>
+<td>115</td>
+<td>31</td>
+<td>205</td>
+<td>55</td>
+<td>365</td>
+</tr>
+<tr>
+<td>08</td>
+<td>118</td>
+<td>32</td>
+<td>210</td>
+<td>56</td>
+<td>374</td>
+</tr>
+<tr>
+<td>09</td>
+<td>121</td>
+<td>33</td>
+<td>215</td>
+<td>57</td>
+<td>383</td>
+</tr>
+<tr>
+<td>10</td>
+<td>124</td>
+<td>34</td>
+<td>221</td>
+<td>58</td>
+<td>392</td>
+</tr>
+<tr>
+<td>11</td>
+<td>127</td>
+<td>35</td>
+<td>226</td>
+<td>59</td>
+<td>402</td>
+</tr>
+<tr>
+<td>12</td>
+<td>130</td>
+<td>36</td>
+<td>232</td>
+<td>60</td>
+<td>412</td>
+</tr>
+<tr>
+<td>13</td>
+<td>133</td>
+<td>37</td>
+<td>237</td>
+<td>61</td>
+<td>422</td>
+</tr>
+<tr>
+<td>14</td>
+<td>137</td>
+<td>38</td>
+<td>243</td>
+<td>62</td>
+<td>432</td>
+</tr>
+<tr>
+<td>15</td>
+<td>140</td>
+<td>39</td>
+<td>249</td>
+<td>63</td>
+<td>442</td>
+</tr>
+<tr>
+<td>16</td>
+<td>143</td>
+<td>40</td>
+<td>255</td>
+<td>64</td>
+<td>453</td>
+</tr>
+<tr>
+<td>17</td>
+<td>147</td>
+<td>41</td>
+<td>261</td>
+<td>65</td>
+<td>464</td>
+</tr>
+<tr>
+<td>18</td>
+<td>150</td>
+<td>42</td>
+<td>267</td>
+<td>66</td>
+<td>475</td>
+</tr>
+<tr>
+<td>19</td>
+<td>154</td>
+<td>43</td>
+<td>274</td>
+<td>67</td>
+<td>487</td>
+</tr>
+<tr>
+<td>20</td>
+<td>158</td>
+<td>44</td>
+<td>280</td>
+<td>68</td>
+<td>499</td>
+</tr>
+<tr>
+<td>21</td>
+<td>162</td>
+<td>45</td>
+<td>287</td>
+<td>69</td>
+<td>511</td>
+</tr>
+<tr>
+<td>22</td>
+<td>165</td>
+<td>46</td>
+<td>294</td>
+<td>70</td>
+<td>523</td>
+</tr>
+<tr>
+<td>23</td>
+<td>169</td>
+<td>47</td>
+<td>301</td>
+<td>...</td>
+<td>...</td>
+</tr>
+<tr>
+<td>24</td>
+<td>174</td>
+<td>48</td>
+<td>309</td>
+<td>96</td>
+<td>976</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Table truncated with "..." in source — see Flag F4.)</em></p>
+<hr>
+<h2>7. EIA Capacitor Standards</h2>
+<h3>7.1 Capacitor Value Series</h3>
+<p>Capacitors also follow the E-Series:</p>
+<ul>
+<li>E6 for ±20% (common ceramic)</li>
+<li>E12 for ±10%</li>
+<li>E24 for ±5%</li>
+</ul>
+<p><strong>Common Capacitor Values (E12):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Range</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pF</td>
+<td>1.0 · 1.2 · 1.5 · 1.8 · 2.2 · 2.7 · 3.3 · 3.9 · 4.7 · 5.6 · 6.8 · 8.2 · 10 · 12 · 15 · 18 · 22 · 27 · 33 · 39 · 47 · 56 · 68 · 82 · 100 · 120 · 150 · 180 · 220 · 270 · 330 · 390 · 470 · 560 · 680 · 820 · 1000 pF</td>
+</tr>
+<tr>
+<td>nF</td>
+<td>1.0 · 1.2 · 1.5 · 1.8 · 2.2 · 2.7 · 3.3 · 3.9 · 4.7 · 5.6 · 6.8 · 8.2 · 10 · 12 · 15 · 18 · 22 · 27 · 33 · 39 · 47 · 56 · 68 · 82 · 100 nF</td>
+</tr>
+<tr>
+<td>µF</td>
+<td>0.1 · 0.12 · 0.15 · 0.22 · 0.33 · 0.47 · 1.0 · 2.2 · 3.3 · 4.7 · 10 · 22 · 33 · 47 · 100 · 220 · 330 · 470 · 1000 µF</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 Capacitor Marking Codes</h3>
+<p><strong>3-Digit Code (value in pF):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>10 pF</td>
+</tr>
+<tr>
+<td>220</td>
+<td>22 pF</td>
+</tr>
+<tr>
+<td>470</td>
+<td>47 pF</td>
+</tr>
+<tr>
+<td>101</td>
+<td>100 pF</td>
+</tr>
+<tr>
+<td>102</td>
+<td>1000 pF = 1 nF</td>
+</tr>
+<tr>
+<td>103</td>
+<td>10000 pF = 10 nF</td>
+</tr>
+<tr>
+<td>104</td>
+<td>100000 pF = 100 nF = 0.1 µF</td>
+</tr>
+<tr>
+<td>105</td>
+<td>1000000 pF = 1 µF</td>
+</tr>
+<tr>
+<td>224</td>
+<td>22 × 10^4 = 220 nF = 0.22 µF</td>
+</tr>
+<tr>
+<td>474</td>
+<td>47 × 10^4 = 470 nF = 0.47 µF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tolerance Codes (letter after number):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Tolerance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B</td>
+<td>±0.1 pF</td>
+</tr>
+<tr>
+<td>C</td>
+<td>±0.25 pF</td>
+</tr>
+<tr>
+<td>D</td>
+<td>±0.5 pF</td>
+</tr>
+<tr>
+<td>F</td>
+<td>±1%</td>
+</tr>
+<tr>
+<td>G</td>
+<td>±2%</td>
+</tr>
+<tr>
+<td>J</td>
+<td>±5%</td>
+</tr>
+<tr>
+<td>K</td>
+<td>±10%</td>
+</tr>
+<tr>
+<td>M</td>
+<td>±20%</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>+80/-20%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Voltage Codes (letter):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Voltage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e</td>
+<td>2.5 V</td>
+</tr>
+<tr>
+<td>G</td>
+<td>4 V</td>
+</tr>
+<tr>
+<td>J</td>
+<td>6.3 V</td>
+</tr>
+<tr>
+<td>A</td>
+<td>10 V</td>
+</tr>
+<tr>
+<td>C</td>
+<td>16 V</td>
+</tr>
+<tr>
+<td>D</td>
+<td>20 V</td>
+</tr>
+<tr>
+<td>E</td>
+<td>25 V</td>
+</tr>
+<tr>
+<td>V</td>
+<td>35 V</td>
+</tr>
+<tr>
+<td>H</td>
+<td>50 V</td>
+</tr>
+<tr>
+<td>B</td>
+<td>100 V</td>
+</tr>
+<tr>
+<td>F</td>
+<td>250 V</td>
+</tr>
+<tr>
+<td>W</td>
+<td>450 V</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example marking: <code>104K50V</code> = 100 nF, ±10%, 50 V.</strong></p>
+<h3>7.3 Electrolytic Capacitor Markings</h3>
+<p>Directly printed (not coded):</p>
+<ul>
+<li>Value: 100 µF</li>
+<li>Voltage: 25 V (must be marked!)</li>
+<li>Polarity stripe: Negative side marked</li>
+<li>Temperature: 85 °C or 105 °C</li>
+</ul>
+<p><strong>Polarity identification:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Through-hole</td>
+<td>Stripe on body = NEGATIVE lead · Longer lead = POSITIVE</td>
+</tr>
+<tr>
+<td>SMD (tantalum)</td>
+<td>Stripe/dot = POSITIVE (opposite!) · Mark on body = POSITIVE</td>
+</tr>
+</tbody>
+</table>
+<p><strong>⚠ TANTALUM POLARITY IS OPPOSITE!</strong> Electrolytic stripe = NEG · Tantalum stripe = POS.</p>
+<hr>
+<h2>8. EIA SMD Package Standards</h2>
+<h3>8.1 Resistor &amp; Capacitor SMD Sizes</h3>
+<p>EIA size-code system: format <strong>LLWW</strong> (Length × Width in 0.01 inch).</p>
+<table>
+<thead>
+<tr>
+<th>EIA Code</th>
+<th>Metric</th>
+<th>Size (mm)</th>
+<th>Power Rating</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0201</td>
+<td>0603M</td>
+<td>0.6 × 0.3</td>
+<td>1/20 W</td>
+<td>Tiny! (wearable)</td>
+</tr>
+<tr>
+<td>0402</td>
+<td>1005M</td>
+<td>1.0 × 0.5</td>
+<td>1/16 W</td>
+<td>Very small</td>
+</tr>
+<tr>
+<td>0603</td>
+<td>1608M</td>
+<td>1.6 × 0.8</td>
+<td>1/10 W</td>
+<td>Small, common</td>
+</tr>
+<tr>
+<td>0805</td>
+<td>2012M</td>
+<td>2.0 × 1.25</td>
+<td>1/8 W</td>
+<td>Hand solderable</td>
+</tr>
+<tr>
+<td>1206</td>
+<td>3216M</td>
+<td>3.2 × 1.6</td>
+<td>1/4 W</td>
+<td>Easy to solder</td>
+</tr>
+<tr>
+<td>1210</td>
+<td>3225M</td>
+<td>3.2 × 2.5</td>
+<td>1/2 W</td>
+<td>Medium power</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>5025M</td>
+<td>5.0 × 2.5</td>
+<td>3/4 W</td>
+<td>Power</td>
+</tr>
+<tr>
+<td>2512</td>
+<td>6432M</td>
+<td>6.4 × 3.2</td>
+<td>1 W</td>
+<td>High power</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Visual Size Comparison (illustrative):</strong></p>
+<pre><code class="language-text">                                    ┌──────────┐
+0201 = grain of rice              →│░░│        │
+0402 = small grain               →│░░░░│      │
+0603 = sesame seed               →│░░░░░░│    │
+0805 = match head                →│░░░░░░░░│  │
+1206 = pencil tip                →│░░░░░░░░░░░░│
+2512 = small pea                 →└──────────┘
+</code></pre>
+<p><strong>Solderable by hand:</strong></p>
+<ul>
+<li>✓ 0805 — possible with care</li>
+<li>✓ 1206 — easy with standard iron</li>
+<li>✓ 2512 — very easy</li>
+<li>✗ 0402 — difficult, need flux + tweezers</li>
+<li>✗ 0201 — near impossible by hand</li>
+</ul>
+<p><strong>Most common in kits:</strong></p>
+<ul>
+<li>★ 0402 — most modern PCBs</li>
+<li>★ 0603 — good balance of size/solderable</li>
+<li>★ 0805 — easiest for beginners</li>
+</ul>
+<h3>8.2 SMD Transistor Packages</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Size (mm)</th>
+<th>Common Devices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SOT-23</td>
+<td>3.0 × 1.75</td>
+<td>Small BJT, MOSFET, diode</td>
+</tr>
+<tr>
+<td>SOT-23-5</td>
+<td>3.0 × 1.75</td>
+<td>Op-amps, regulators</td>
+</tr>
+<tr>
+<td>SOT-23-6</td>
+<td>3.0 × 1.75</td>
+<td>Dual transistors</td>
+</tr>
+<tr>
+<td>SOT-323</td>
+<td>2.0 × 1.25</td>
+<td>Smaller version SOT-23</td>
+</tr>
+<tr>
+<td>SOT-363</td>
+<td>2.0 × 1.25</td>
+<td>6-pin small</td>
+</tr>
+<tr>
+<td>SOT-89</td>
+<td>4.5 × 2.5</td>
+<td>Medium power BJT/MOSFET</td>
+</tr>
+<tr>
+<td>SOT-223</td>
+<td>6.5 × 3.5</td>
+<td>Higher power devices</td>
+</tr>
+<tr>
+<td>TO-252 (DPAK)</td>
+<td>6.0 × 6.5</td>
+<td>Power MOSFET, regulators</td>
+</tr>
+<tr>
+<td>TO-263 (D2PAK)</td>
+<td>10 × 8.8</td>
+<td>High power MOSFET</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SOT-23 Pin Layout:</strong></p>
+<pre><code class="language-text">    ┌──────────┐
+    │          │
+1 ──┤          ├── 3
+    │  SOT-23  │
+    └────┬─────┘
+         │
+         2
+</code></pre>
+<p><strong>Standard BJT (NPN/PNP):</strong> Pin 1 = Base · Pin 2 = Emitter · Pin 3 = Collector
+<strong>Standard MOSFET (N/P):</strong> Pin 1 = Gate · Pin 2 = Source · Pin 3 = Drain</p>
+<h3>8.3 IC SMD Packages</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SOP-8</td>
+<td>8-pin small outline (SMD DIP-8 equivalent)</td>
+</tr>
+<tr>
+<td>SOP-14</td>
+<td>14-pin (SMD DIP-14 equivalent)</td>
+</tr>
+<tr>
+<td>SOP-16</td>
+<td>16-pin (SMD DIP-16 equivalent)</td>
+</tr>
+<tr>
+<td>TSSOP-8</td>
+<td>Thin shrink SOP, smaller than SOP</td>
+</tr>
+<tr>
+<td>MSOP-8</td>
+<td>Micro SOP, very small</td>
+</tr>
+<tr>
+<td>SOIC-8</td>
+<td>Standard SOP, 1.27 mm pitch</td>
+</tr>
+<tr>
+<td>QFP-32/44/64</td>
+<td>Quad flat pack, medium density</td>
+</tr>
+<tr>
+<td>QFN-16/32</td>
+<td>Quad flat no-lead, very compact</td>
+</tr>
+<tr>
+<td>BGA</td>
+<td>Ball grid array, highest density</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pitch (pin spacing) and hand-solderability:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Pitch</th>
+<th>Solderable by hand?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DIP</td>
+<td>2.54 mm</td>
+<td>Very easy ✓✓✓</td>
+</tr>
+<tr>
+<td>SOIC/SOP</td>
+<td>1.27 mm</td>
+<td>Easy ✓✓</td>
+</tr>
+<tr>
+<td>TSSOP</td>
+<td>0.65 mm</td>
+<td>Difficult ✓</td>
+</tr>
+<tr>
+<td>QFP</td>
+<td>0.5 mm</td>
+<td>Very difficult ✗</td>
+</tr>
+<tr>
+<td>QFN</td>
+<td>0.5 mm</td>
+<td>Reflow only ✗✗</td>
+</tr>
+<tr>
+<td>BGA</td>
+<td>varies</td>
+<td>Impossible by hand ✗✗✗</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>9. EIA Diode Standards (and Device Numbering)</h2>
+<h3>9.1 Through-Hole Diode Packages</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DO-7</td>
+<td>Glass, 500 mW (1N4148 original package)</td>
+</tr>
+<tr>
+<td>DO-35</td>
+<td>Glass axial (1N4148, 1N914)</td>
+</tr>
+<tr>
+<td>DO-41</td>
+<td>Plastic axial 1 A (1N400x, 1N5817 series)</td>
+</tr>
+<tr>
+<td>DO-15</td>
+<td>Plastic, 1.5 A (1N5820 series)</td>
+</tr>
+<tr>
+<td>DO-27</td>
+<td>Plastic, 3 A (1N5400 series)</td>
+</tr>
+<tr>
+<td>TO-220AC</td>
+<td>Through-hole, high power</td>
+</tr>
+</tbody>
+</table>
+<h3>9.2 SMD Diode Packages</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Current Rating</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SOD-323 (SC-76)</td>
+<td>200 mA</td>
+<td>Small signal diodes</td>
+</tr>
+<tr>
+<td>SOD-123</td>
+<td>1 A</td>
+<td>General purpose</td>
+</tr>
+<tr>
+<td>SOD-523</td>
+<td>100 mA</td>
+<td>Very small signal</td>
+</tr>
+<tr>
+<td>LL-34 (MELF)</td>
+<td>150 mA</td>
+<td>LL4148 (your kit)</td>
+</tr>
+<tr>
+<td>SMA (DO-214AC)</td>
+<td>1–3 A</td>
+<td>1N4007, SS34 (your kit)</td>
+</tr>
+<tr>
+<td>SMB (DO-214AA)</td>
+<td>2–5 A</td>
+<td>Medium power</td>
+</tr>
+<tr>
+<td>SMC (DO-214AB)</td>
+<td>5 A+</td>
+<td>High power</td>
+</tr>
+<tr>
+<td>SOT-23</td>
+<td>dual diodes</td>
+<td>BAV99, BAW56 (your kit)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>MELF Package (LL-34):</strong></p>
+<pre><code class="language-text">MELF = Metal Electrode Face
+Cylindrical shape (like a tiny resistor)
+LL-34 = Small MELF (LL = Low-Lead)
+
+ ─────────────────────── ← Cylinder body
+ │◄    │                 │  │
+ │     │  LL4148         │  │
+ ─────────────────────── ← Band = Cathode (-)
+
+⚠ MELF components tend to ROLL during soldering!
+  Use solder mask dams or kapton tape to hold!
+</code></pre>
+<h3>9.3 JEDEC (American) Numbering System</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1N</td>
+<td>1 junction (diode)</td>
+</tr>
+<tr>
+<td>2N</td>
+<td>2 junctions (transistor)</td>
+</tr>
+<tr>
+<td>3N</td>
+<td>3 junctions / 3 terminal device</td>
+</tr>
+</tbody>
+</table>
+<p>Examples: <strong>1N4148</strong> = Signal diode · <strong>1N4001</strong> = Rectifier diode · <strong>1N5819</strong> = Schottky diode · <strong>2N3904</strong> = NPN transistor · <strong>2N2222</strong> = NPN transistor.</p>
+<h3>9.4 Japanese (JIS) Numbering System</h3>
+<p>Format: <strong>xSyyy</strong></p>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1S</td>
+<td>Diode</td>
+</tr>
+<tr>
+<td>2S</td>
+<td>Transistor</td>
+</tr>
+<tr>
+<td>2SA</td>
+<td>PNP HF transistor (A-series)</td>
+</tr>
+<tr>
+<td>2SB</td>
+<td>PNP AF transistor (B-series)</td>
+</tr>
+<tr>
+<td>2SC</td>
+<td>NPN HF transistor (C-series)</td>
+</tr>
+<tr>
+<td>2SD</td>
+<td>NPN AF transistor (D-series)</td>
+</tr>
+</tbody>
+</table>
+<p>Examples from your kit:</p>
+<ul>
+<li><strong>C1815</strong> = 2SC1815 (NPN HF) — 2SC prefix often dropped</li>
+<li><strong>A1015</strong> = 2SA1015 (PNP HF) — 2SA prefix often dropped</li>
+<li><strong>C945</strong> = 2SC945</li>
+<li><strong>A733</strong> = 2SA733</li>
+</ul>
+<h3>9.5 European (Pro Electron) Numbering System</h3>
+<p>Format: <strong>XXyyy</strong></p>
+<p>First letter = Material: <strong>A</strong> = Germanium · <strong>B</strong> = Silicon · <strong>C</strong> = GaAs</p>
+<p>Second letter = Type:</p>
+<table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Signal diode</td>
+</tr>
+<tr>
+<td>C</td>
+<td>AF small signal transistor</td>
+</tr>
+<tr>
+<td>D</td>
+<td>AF power transistor</td>
+</tr>
+<tr>
+<td>F</td>
+<td>HF small signal transistor</td>
+</tr>
+<tr>
+<td>L</td>
+<td>HF power transistor</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>Rectifier diode</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>Zener diode</td>
+</tr>
+</tbody>
+</table>
+<p>Examples from your kit:</p>
+<ul>
+<li><strong>BC337</strong> = Silicon, AF transistor, #337</li>
+<li><strong>BC327</strong> = Silicon, AF transistor, #327</li>
+<li><strong>BC547</strong> = Silicon, AF transistor, #547</li>
+<li><strong>BC517</strong> = Silicon, AF transistor, #517 (Darlington)</li>
+<li><strong>3AX31</strong> = Germanium, HF transistor (Soviet system)</li>
+</ul>
+<hr>
+<h2>10. EIA Resistor Power Ratings</h2>
+<h3>10.1 Standard Power Ratings (Through-Hole Resistors)</h3>
+<table>
+<thead>
+<tr>
+<th>Power Rating</th>
+<th>Body Size (mm)</th>
+<th>Common Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/8 W (0.125 W)</td>
+<td>3.2 × 1.5</td>
+<td>Signal circuits</td>
+</tr>
+<tr>
+<td>1/4 W (0.25 W)</td>
+<td>6.3 × 2.3</td>
+<td>Most common ★</td>
+</tr>
+<tr>
+<td>1/2 W (0.5 W)</td>
+<td>9.0 × 3.2</td>
+<td>Moderate power</td>
+</tr>
+<tr>
+<td>1 W</td>
+<td>11.0 × 4.5</td>
+<td>Power circuits</td>
+</tr>
+<tr>
+<td>2 W</td>
+<td>15.0 × 5.5</td>
+<td>High power</td>
+</tr>
+<tr>
+<td>5 W</td>
+<td>22.0 × 9.5</td>
+<td>Power supplies</td>
+</tr>
+<tr>
+<td>10 W+</td>
+<td>Large / heatsink</td>
+<td>Power electronics</td>
+</tr>
+</tbody>
+</table>
+<h3>10.2 Power Derating Rule</h3>
+<ul>
+<li><strong>Never use a resistor at its maximum rated power!</strong></li>
+<li><strong>Safety rule: use at maximum 50% of rated power.</strong></li>
+<li>Example: 1/4 W resistor — rated 0.25 W, safe operating point <strong>0.125 W maximum</strong>.</li>
+<li>Even better: use at <strong>25% for long life</strong> — 1/4 W resistor → never exceed <strong>62.5 mW</strong> in continuous use.</li>
+</ul>
+<h3>10.3 Power Calculation</h3>
+<p><strong>Formulas:</strong> <code>P = V² / R = I² × R = V × I</code></p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LED current limiter: 5 V, 330 Ω, 12 mA</td>
+<td>P = I² × R = (0.012)² × 330 = 0.047 W = 47 mW</td>
+<td>1/4 W resistor is fine (47 mW &lt; 125 mW safe limit)</td>
+</tr>
+<tr>
+<td>Relay coil: 12 V, 68 Ω, 176 mA</td>
+<td>P = V² / R = 144 / 68 = 2.1 W</td>
+<td>Need 5 W resistor! (2.1 W × 2 safety = 4.2 W)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>11. EIA Standard Voltage Levels</h2>
+<h3>11.1 Logic Voltage Standards</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>VCC</th>
+<th>VIH min</th>
+<th>VIL max</th>
+<th>VOH min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTL (5V)</td>
+<td>5 V</td>
+<td>2.0 V</td>
+<td>0.8 V</td>
+<td>2.4 V</td>
+</tr>
+<tr>
+<td>CMOS (5V)</td>
+<td>5 V</td>
+<td>3.5 V</td>
+<td>1.5 V</td>
+<td>4.9 V</td>
+</tr>
+<tr>
+<td>LVTTL (3.3V)</td>
+<td>3.3 V</td>
+<td>2.0 V</td>
+<td>0.8 V</td>
+<td>2.4 V</td>
+</tr>
+<tr>
+<td>LVCMOS (3.3V)</td>
+<td>3.3 V</td>
+<td>2.0 V</td>
+<td>0.8 V</td>
+<td>2.4 V</td>
+</tr>
+<tr>
+<td>LVCMOS (2.5V)</td>
+<td>2.5 V</td>
+<td>1.7 V</td>
+<td>0.7 V</td>
+<td>2.0 V</td>
+</tr>
+<tr>
+<td>LVCMOS (1.8V)</td>
+<td>1.8 V</td>
+<td>0.65×VCC</td>
+<td>0.35×VCC</td>
+<td>0.9×VCC</td>
+</tr>
+<tr>
+<td>ESP32 GPIO</td>
+<td>3.3 V</td>
+<td>2.64 V</td>
+<td>0.825 V</td>
+<td>2.64 V</td>
+</tr>
+</tbody>
+</table>
+<h3>11.2 EIA RS Standards (Serial Communication)</h3>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RS-232</td>
+<td>±3 V to ±15 V, point-to-point serial</td>
+</tr>
+<tr>
+<td>RS-422</td>
+<td>Differential, 10 Mbps, 1200 m</td>
+</tr>
+<tr>
+<td>RS-485</td>
+<td>Differential multi-drop, 32 devices</td>
+</tr>
+<tr>
+<td>RS-232C</td>
+<td>Updated RS-232 (most common)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>12. Complete Quick Reference Tables</h2>
+<h3>12.1 Resistor Series Selection Summary</h3>
+<table>
+<thead>
+<tr>
+<th>Series</th>
+<th>Tolerance</th>
+<th>Use When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E6</td>
+<td>±20%</td>
+<td>Bypass caps, bulk filtering</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>±10%</td>
+<td>Hobby, pull-up, pull-down</td>
+</tr>
+<tr>
+<td>E24</td>
+<td>±5%</td>
+<td>Standard circuits, audio</td>
+</tr>
+<tr>
+<td>E48</td>
+<td>±2%</td>
+<td>Precision analog</td>
+</tr>
+<tr>
+<td>E96</td>
+<td>±1%</td>
+<td>Instrumentation, precision</td>
+</tr>
+<tr>
+<td>E192</td>
+<td>±0.5%</td>
+<td>Calibration, medical, military</td>
+</tr>
+</tbody>
+</table>
+<h3>12.2 Component Tolerance Impact</h3>
+<p>Example: 1 kΩ resistor at different tolerances</p>
+<table>
+<thead>
+<tr>
+<th>Tolerance</th>
+<th>Stated Value</th>
+<th>Actual Range</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>±20%</td>
+<td>1 kΩ</td>
+<td>800 Ω – 1200 Ω</td>
+<td>Poor for precision</td>
+</tr>
+<tr>
+<td>±10%</td>
+<td>1 kΩ</td>
+<td>900 Ω – 1100 Ω</td>
+<td>OK for digital</td>
+</tr>
+<tr>
+<td>±5%</td>
+<td>1 kΩ</td>
+<td>950 Ω – 1050 Ω</td>
+<td>Good for analog</td>
+</tr>
+<tr>
+<td>±1%</td>
+<td>1 kΩ</td>
+<td>990 Ω – 1010 Ω</td>
+<td>Precision analog</td>
+</tr>
+<tr>
+<td>±0.1%</td>
+<td>1 kΩ</td>
+<td>999 Ω – 1001 Ω</td>
+<td>Instrumentation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Voltage-divider error stacking:</strong> for a divider of two 1 kΩ ±5% resistors, worst-case output error = 5% + 5% = <strong>up to 10% error</strong> → <strong>use ±1% resistors for precision voltage dividers!</strong></p>
+<h3>12.3 Master EIA Standards Summary</h3>
+<pre><code class="language-text">╔══════════════════════════════════════════════════════════════════╗
+║                  EIA STANDARDS SUMMARY                          ║
+╠══════════════════════════════════════════════════════════════════╣
+║                                                                  ║
+║  RESISTOR VALUES:   E6, E12, E24, E48, E96, E192               ║
+║  CAPACITOR VALUES:  Same E-series                               ║
+║                                                                  ║
+║  SMD SIZES:         0201, 0402, 0603, 0805, 1206, 1210, 2512   ║
+║                                                                  ║
+║  TRANSISTOR NAMING: JEDEC (2Nxxxx), JIS (2SAxx, 2SCxx)         ║
+║                     Pro Electron (BCxxx)                        ║
+║                                                                  ║
+║  DIODE NAMING:      JEDEC (1Nxxxx), JIS (1Sxxx)               ║
+║                                                                  ║
+║  POWER RATINGS:     1/8W, 1/4W, 1/2W, 1W, 2W, 5W, 10W        ║
+║                                                                  ║
+║  COLOR CODE:        4-band (±5%), 5-band (±1%)                 ║
+║                                                                  ║
+║  SMD CODE:          3-digit (±5%), 4-digit (±1%)               ║
+║                     EIA-96 (±1% precision)                      ║
+║                                                                  ║
+║  IC PACKAGES:       DIP, SOP, TSSOP, QFP, QFN, BGA            ║
+║                                                                  ║
+║  DIODE PACKAGES:    DO-35, DO-41, SMA, SMB, SMC, SOT-23       ║
+║                     LL-34 (MELF)                                ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+</code></pre>
+<hr>
+<h2>13. Apparatus — Components Referenced in the Source</h2>
+<p>The chat repeatedly references specific parts as being "your kit" — these are the concrete apparatus this guide is written around:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Identity / System</th>
+<th>Referenced in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LL4148</td>
+<td>Small-signal diode, LL-34 MELF package</td>
+<td>§9.2</td>
+</tr>
+<tr>
+<td>SS34</td>
+<td>3 A Schottky rectifier, SMA package</td>
+<td>§9.2</td>
+</tr>
+<tr>
+<td>BAV99</td>
+<td>Dual small-signal diode, SOT-23</td>
+<td>§9.2</td>
+</tr>
+<tr>
+<td>BAW56</td>
+<td>Dual diode, SOT-23</td>
+<td>§9.2</td>
+</tr>
+<tr>
+<td>C1815</td>
+<td>2SC1815 NPN HF transistor (JIS)</td>
+<td>§9.4</td>
+</tr>
+<tr>
+<td>A1015</td>
+<td>2SA1015 PNP HF transistor (JIS)</td>
+<td>§9.4</td>
+</tr>
+<tr>
+<td>C945</td>
+<td>2SC945 transistor (JIS)</td>
+<td>§9.4</td>
+</tr>
+<tr>
+<td>A733</td>
+<td>2SA733 transistor (JIS)</td>
+<td>§9.4</td>
+</tr>
+<tr>
+<td>BC337</td>
+<td>Silicon AF transistor (Pro Electron)</td>
+<td>§9.5</td>
+</tr>
+<tr>
+<td>BC327</td>
+<td>Silicon AF transistor (Pro Electron)</td>
+<td>§9.5</td>
+</tr>
+<tr>
+<td>BC547</td>
+<td>Silicon AF transistor (Pro Electron)</td>
+<td>§9.5</td>
+</tr>
+<tr>
+<td>BC517</td>
+<td>Silicon AF Darlington transistor (Pro Electron)</td>
+<td>§9.5</td>
+</tr>
+<tr>
+<td>3AX31</td>
+<td>Germanium HF transistor (Soviet system)</td>
+<td>§9.5</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>14. Advantages of EIA Standards</h2>
+<ul>
+<li><strong>Universal compatibility worldwide</strong> — parts from any manufacturer fit the same design.</li>
+<li><strong>Consistent component values</strong> — the E-series guarantees a predictable value grid.</li>
+<li><strong>Interchangeable between manufacturers</strong> — no second-sourcing risk on values/packages.</li>
+<li><strong>Predictable availability</strong> — standard values are always stocked.</li>
+<li><strong>Easier circuit design</strong> — designers pick from a known, finite set instead of arbitrary values.</li>
+<li><strong>Tolerance tiers matched to use</strong> — E6…E192 map directly to application precision needs (§12.1).</li>
+<li><strong>Scaled power/package guidance</strong> — body size tracks power rating (§10.1); SMD size tracks power and solderability (§8.1).</li>
+</ul>
+<hr>
+<h2>15. Disadvantages and Limitations</h2>
+<ul>
+<li><strong>Tolerance stacks in networks</strong> — two ±5% parts in a voltage divider can produce up to <strong>10% output error</strong>; precision dividers require ±1% parts (§12.2).</li>
+<li><strong>±20% (E6) is poor for precision</strong> — actual range 800 Ω–1200 Ω for a nominal 1 kΩ (§12.2).</li>
+<li><strong>4-band codes are coarse</strong> — ±5% reading resolution versus ±1% for 5-band/EIA-96 (§6).</li>
+<li><strong>Tiny SMD sizes are not hand-workable</strong> — 0402 is difficult (flux + tweezers needed), 0201 is near impossible by hand (§8.1).</li>
+<li><strong>Fine-pitch ICs need reflow</strong> — QFP is very difficult by hand, QFN is reflow-only, BGA is impossible by hand (§8.3).</li>
+<li><strong>MELF parts roll during soldering</strong> — cylindrical LL-34 bodies need solder-mask dams or kapton tape to hold (§9.2).</li>
+<li><strong>Tantalum polarity is the opposite of electrolytic</strong> — a classic assembly trap (§7.3).</li>
+<li><strong>Power derating reduces usable rating</strong> — a 1/4 W resistor is capped at 0.125 W continuous (50% rule), 62.5 mW for long life (§10.2).</li>
+</ul>
+<hr>
+<h2>16. Precautions</h2>
+<ol>
+<li><strong>Never exceed 50% of a resistor's rated power</strong> in continuous use; design to <strong>25%</strong> for long life (§10.2).</li>
+<li><strong>Compute dissipation before selecting a body size</strong> — use <code>P = V²/R = I²R = VI</code> and apply the safety factor (§10.3).</li>
+<li><strong>Tantalum capacitor stripe = POSITIVE</strong>; electrolytic stripe = NEGATIVE — do not transfer the rule across the two types (§7.3).</li>
+<li><strong>Electrolytic voltage must be marked and respected</strong> — value, voltage, polarity stripe, and temperature rating (85 °C/105 °C) are printed directly (§7.3).</li>
+<li><strong>Hold MELF components during soldering</strong> — they roll; use solder-mask dams or kapton tape (§9.2).</li>
+<li><strong>Use ±1% resistors for precision voltage dividers</strong> — worst-case error stacks to 10% with ±5% parts (§12.2).</li>
+<li><strong>Respect hand-solderability limits</strong> — 0805/1206/2512 are hand-workable; 0402 needs flux + tweezers; 0201, QFN, and BGA are not hand-solderable (§8.1, §8.3).</li>
+<li><strong>Read color bands in order</strong> — Band1/Band2 = digits, Band3 = multiplier, Band4 = tolerance (4-band); three digits + multiplier + tolerance (5-band) (§6).</li>
+<li><strong>Verify the tolerance band</strong> — gold = ±5%, silver = ±10% on 4-band parts; brown = ±1% on 5-band parts (§6.1).</li>
+<li><strong>Watch the SOT-23 pin map</strong> — BJT: 1 = Base, 2 = Emitter, 3 = Collector; MOSFET: 1 = Gate, 2 = Source, 3 = Drain (§8.2).</li>
+</ol>
+<hr>
+<h2>17. Features of This Reference</h2>
+<ul>
+<li>Complete E-series value tables for <strong>E6, E12, E24, E48, E96</strong> plus the E192 tier.</li>
+<li><strong>4-band and 5-band color-code</strong> decoders with a memory aid and 16 common-value examples.</li>
+<li><strong>SMD decoders</strong>: 3-digit, 4-digit, and <strong>EIA-96</strong> with letter multipliers.</li>
+<li><strong>Capacitor code decoders</strong>: value, tolerance letter, voltage letter, with a worked <code>104K50V</code> example.</li>
+<li><strong>Polarity rules</strong> for through-hole electrolytics and SMD tantalums side by side.</li>
+<li><strong>SMD size chart</strong> with metric equivalents, power ratings, and hand-solderability ratings.</li>
+<li><strong>Pin configuration</strong> for SOT-23 (BJT and MOSFET) and package pitch table.</li>
+<li><strong>Three device-numbering systems</strong> (JEDEC, JIS, Pro Electron) decoded with kit-specific examples.</li>
+<li><strong>Power derating rule</strong> plus worked power calculations.</li>
+<li><strong>Logic-level and RS-232/422/485</strong> voltage/limits tables.</li>
+<li><strong>Quick-selection and tolerance-impact tables</strong> and a one-box master summary.</li>
+</ul>
+<hr>
+<h2>18. Enhancements, Advancements, and Future-Proofing</h2>
+<h3>18.1 Enhancements (grounded in the source)</h3>
+<ul>
+<li><strong>Move precision circuits to ±1% (E96/5-band/EIA-96)</strong> — dividers and analog stages escape the 10%-error trap (§12.2).</li>
+<li><strong>Choose the series to match the application</strong> — E12 for hobby/pull-ups, E24 for audio/standard, E48/E96 for precision, E192 for calibration/medical/military (§12.1).</li>
+<li><strong>Size power resistors with the 50% derating rule from the start</strong> — prevents the 2.1 W relay-coil surprise (§10).</li>
+<li><strong>Prefer hand-friendly packages for prototypes</strong> — 0805 (beginners) or 1206 (easy) instead of 0402 (§8.1).</li>
+<li><strong>Use the SOT-23 dual-diode and MELF kit parts knowingly</strong> — pin map for SOT-23, kapton for MELF (§8.2, §9.2).</li>
+</ul>
+<h3>18.2 Advancements Represented in the Source</h3>
+<ul>
+<li>Trend to <strong>smaller chip sizes</strong> — 0201/0402 dominate modern PCBs while 0805 remains the beginner choice (§8.1).</li>
+<li>Trend to <strong>higher-density IC packaging</strong> — SOP → TSSOP → QFP → QFN → BGA, with reflow manufacturing (§8.3).</li>
+<li>Trend to <strong>tighter tolerance tiers</strong> — E48/E96/E192 (±2%/±1%/±0.5%) for instrumentation and medical electronics (§5).</li>
+<li><strong>Multi-standard ecosystem</strong> — JEDEC + JIS + Pro Electron naming means parts worldwide remain identifiable (§9).</li>
+</ul>
+<h3>18.3 Future-Proofing</h3>
+<ul>
+<li>The E-series grid and package codes are stable international standards — designs keyed to them remain buildable across vendors and decades.</li>
+<li>Picking tolerance/package headroom now (one tier up: E24→E96, 0805→0603) avoids respins when precision or density requirements grow.</li>
+<li>RS-485 multi-drop and LVCMOS 1.8 V/2.5 V tiers in §11 are the standard ladder for scaling toward lower-power, multi-node systems.</li>
+</ul>
+<hr>
+<h2>19. User Questions and Doubts</h2>
+<h3>19.1 Asked in the Chat (verbatim)</h3>
+<p><strong>Q (open).</strong> "mqtt, tcp ip , udp , webserver iot cloud explain all how to implement"
+<strong>A.</strong> Not answered by the pasted content — the response covers EIA component standards (Flag F1). Carried forward as an open item.</p>
+<h3>19.2 Questions This Guide Answers</h3>
+<p><strong>Q1. What is EIA?</strong>
+<strong>A.</strong> Electronic Industries Alliance — now part of JEDEC, TIA, and other standards bodies. Its standards define component values, package sizes, component naming, tolerances, and series (§4).</p>
+<p><strong>Q2. Why do EIA standards matter?</strong>
+<strong>A.</strong> Universal compatibility, consistent values, manufacturer interchangeability, predictable availability, easier design (§4.3).</p>
+<p><strong>Q3. How does the E-series work?</strong>
+<strong>A.</strong> Each series divides a decade into equal log steps: <code>Value = 10^(n/E)</code> — n = step number, E = series number (§5.1).</p>
+<p><strong>Q4. Which resistor series should I use?</strong>
+<strong>A.</strong> E6 ±20% bypass/bulk · E12 ±10% hobby/pull-ups · E24 ±5% standard/audio · E48 ±2% precision analog · E96 ±1% instrumentation · E192 ±0.5% calibration/medical/military (§12.1).</p>
+<p><strong>Q5. How do I read a 4-band resistor?</strong>
+<strong>A.</strong> Band1 digit, Band2 digit, Band3 multiplier, Band4 tolerance. Brown Black Red Gold = 10 × 100 ±5% = 1 kΩ ±5% (§6.1).</p>
+<p><strong>Q6. What is the color-code memory aid?</strong>
+<strong>A.</strong> "BB ROY of Great Britain Very Good Wife" → 0–9 for Black, Brown, Red, Orange, Yellow, Green, Blue, Violet, Gray, White (§6.1).</p>
+<p><strong>Q7. How does a 5-band code differ?</strong>
+<strong>A.</strong> Three digits + multiplier + tolerance (precision ±1%) — e.g., Brown Black Black Brown Brown = 100 × 10 ±1% = 1 kΩ ±1% (§6.2).</p>
+<p><strong>Q8. How do I decode an SMD 3-digit code?</strong>
+<strong>A.</strong> First two digits + the third digit as zeros: <code>103 = 10 + 000 = 10 kΩ</code>; <code>000</code> = 0 Ω jumper (§6.3).</p>
+<p><strong>Q9. What is EIA-96?</strong>
+<strong>A.</strong> ±1% SMD code: 2-digit E-series index + multiplier letter — <code>01C = 100 × 100 = 10 kΩ</code> (§6.3).</p>
+<p><strong>Q10. How do I read capacitor marking <code>104K50V</code>?</strong>
+<strong>A.</strong> 104 = 100 nF (0.1 µF), K = ±10%, 50 V (§7.2).</p>
+<p><strong>Q11. Which way does polarity go?</strong>
+<strong>A.</strong> Through-hole electrolytic: stripe = negative, long lead = positive. SMD tantalum: stripe = <strong>positive</strong> — opposite of electrolytic (§7.3).</p>
+<p><strong>Q12. Which SMD sizes can I hand-solder?</strong>
+<strong>A.</strong> 0805 with care, 1206 easy, 2512 very easy; 0402 difficult (flux + tweezers); 0201 near impossible (§8.1).</p>
+<p><strong>Q13. What is the SOT-23 pinout?</strong>
+<strong>A.</strong> BJT: 1 = Base, 2 = Emitter, 3 = Collector. MOSFET: 1 = Gate, 2 = Source, 3 = Drain (§8.2).</p>
+<p><strong>Q14. How do JEDEC, JIS, and Pro Electron numbers work?</strong>
+<strong>A.</strong> JEDEC: 1N = diode, 2N = transistor (1N4148, 2N2222). JIS: 2SA/2SB = PNP, 2SC/2SD = NPN (C1815 = 2SC1815). Pro Electron: first letter = material (A = Ge, B = Si), second = type (BC547 = Si AF transistor) (§9).</p>
+<p><strong>Q15. How do I choose a resistor's power rating?</strong>
+<strong>A.</strong> Never exceed 50% of rated power (25% for long life). Compute <code>P = V²/R = I²R = VI</code> first — a 12 V/68 Ω relay coil dissipates 2.1 W, so fit a 5 W part (§10).</p>
+<p><strong>Q16. What are the standard logic thresholds?</strong>
+<strong>A.</strong> TTL 5 V: VIH 2.0 V, VIL 0.8 V, VOH 2.4 V; ESP32 GPIO (3.3 V): 2.64 V / 0.825 V / 2.64 V — see full table §11.1.</p>
+<p><strong>Q17. Which serial standards does EIA define?</strong>
+<strong>A.</strong> RS-232 (±3–15 V point-to-point), RS-422 (differential, 10 Mbps, 1200 m), RS-485 (multi-drop, 32 devices), RS-232C (most common update) (§11.2).</p>
+<p><strong>Q18. How much error does tolerance create?</strong>
+<strong>A.</strong> A 1 kΩ ±5% part spans 950–1050 Ω; two of them in a divider stack to up to 10% output error — use ±1% for precision (§12.2).</p>
+<hr>
+<h2>20. Open Items, Placeholders, and Contradictions (flags)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Question/answer mismatch</td>
+<td>"mqtt, tcp ip , udp , webserver iot cloud explain all how to implement"</td>
+<td>The chat opens with this networking/IoT-cloud implementation question, but the pasted response (Max) explains EIA component standards. The question is <strong>unanswered in this source</strong> and is not synthesized here (no-invention rule).</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Internal inconsistency</td>
+<td>"Each step × √10 (approx)" vs ×1.47 steps</td>
+<td>The E6 explanation says steps are "× √10 (approx)" but the worked multiplications use ×1.47 (which is 10^(1/6), the sixth root of 10). Both statements preserved as given.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Incomplete table</td>
+<td>E24 "full common range"</td>
+<td>The source's E24 range table ends at 3.0M (the 1M decade's second half, 3.3M–9.1M, is not shown). Preserved as given.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Incomplete table</td>
+<td>EIA-96 full table</td>
+<td>The source's EIA-96 table is explicitly partial ("..." at codes 47/96 region) — codes 71–95 are not listed. Preserved as given.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Not tabulated</td>
+<td>E192 values</td>
+<td>E192 (±0.5%) appears in the series and selection tables, but no value list is provided in the source.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Paste artifacts</td>
+<td>Numbered header "1. Max / 2. EIA Standard / 3. What is EIA"</td>
+<td>The paste's ordered-list numbering around the responder label and headings was normalized into plain headings; content unchanged.</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Typographical closures</td>
+<td>Truncated parentheses in box-drawn tables</td>
+<td>Box-table cells such as "SOD-323(SC-76", "SMA (DO-214AC", "TO-263 (D2PAK" were missing closing parentheses — closed here as obvious typographic fixes (SOD-323 (SC-76), etc.).</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Note</td>
+<td>"your kit" references</td>
+<td>The source repeatedly says "your kit" (LL4148, SS34, BAV99, BAW56, C1815, A1015, C945, A733, BC-series, 3AX31) — treated as the apparatus inventory in §13; the kit itself is not itemized in the source.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Scope note</td>
+<td>No cost, BOM pricing, or build procedure</td>
+<td>This chat is a standards reference, not a build project: it contains no bill-of-materials pricing, wiring procedure, or firmware (unlike the previous report). Sections were mapped to the closest equivalents (apparatus = referenced kit parts, pin config = SOT-23, procedure = decoding/selection procedures).</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>21. Refinement Summary</h2>
+<h3>21.1 Structural changes made</h3>
+<ul>
+<li>Reordered the chat into a publication-grade guide: Abstract → Aim/Objectives/Scope → Open Question → Theory → Resistor Series → Color Codes → Capacitor Standards → SMD Packages (with pin configuration) → Diode/Numbering Standards → Power Ratings → Voltage Standards → Quick Reference → Apparatus → Advantages → Disadvantages → Precautions → Features → Enhancements/Future-Proofing → Q&amp;A → Flags → this summary.</li>
+<li>Converted every box-drawn ASCII table (series tables, color-code tables, package tables, logic/RS tables, selection tables) into real Markdown tables for scannability and cross-format rendering; diagrams (SOT-23 layout, MELF body, visual size comparison, memory-aid strip, master summary box, worked-step blocks) were kept as code blocks because their layout is the content.</li>
+<li>Numbered paste artifacts ("1. Max", "2. …", "3. …") were normalized into headings (Flag F6).</li>
+<li>Added explicit sections the source implied but did not label: <strong>Scope</strong>, <strong>Open Question</strong>, <strong>Apparatus (kit inventory)</strong>, <strong>Procedures</strong> (embedded as decode/selection procedures in §6–§10), <strong>Precautions</strong>, <strong>Q&amp;A</strong>, <strong>Flags</strong> — all grounded in the pasted chat.</li>
+</ul>
+<h3>21.2 Redundancies consolidated</h3>
+<ul>
+<li>The series table, per-series value lists, and the master summary box were kept complementary rather than duplicated: full tables live in §5, the one-box overview in §12.3.</li>
+<li>"Why EIA standards matter" (§4.3) and the Advantages section (§14) were cross-referenced instead of restated twice at length.</li>
+<li>Hand-solderability guidance appears once in §8.1/§8.3 and is referenced from precautions and enhancements.</li>
+<li>Tolerance guidance (E-series selection, color-code tolerances, divider error) is consolidated in §12.2 with pointers from §6 and §15.</li>
+</ul>
+<h3>21.3 Ambiguities, contradictions, and incomplete placeholders found in the source</h3>
+<ul>
+<li><strong>F1</strong> — the chat's opening MQTT/TCP-IP/UDP/WebServer/IoT-cloud question is left unanswered by the pasted EIA-standards content.</li>
+<li><strong>F2</strong> — "× √10 (approx)" wording versus the ×1.47 (10^(1/6)) steps actually used in the E6 worked example.</li>
+<li><strong>F3</strong> — E24 full-range table stops at 3.0M.</li>
+<li><strong>F4</strong> — EIA-96 table is explicitly partial ("...").</li>
+<li><strong>F5</strong> — E192 has no value table.</li>
+<li><strong>F6</strong> — numbered paste artifacts normalized.</li>
+<li><strong>F7</strong> — truncated parentheses in box-drawn tables closed as obvious typos.</li>
+<li><strong>F8</strong> — "your kit" is referenced but never itemized in the source.</li>
+<li><strong>F9</strong> — source is a standards reference with no cost/BOM/wiring/firmware content.</li>
+</ul>
+<p><em>End of report.</em></p>
+</body>
+</html>
