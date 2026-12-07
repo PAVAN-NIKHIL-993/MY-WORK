@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-Channel Quad Processor for 3 Analog DVR Cameras — Buying &amp;amp; Compatibility Guide</title>
+<style>
+@font-face { font-family: 'DejaVu'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans.ttf'); }
+@font-face { font-family: 'DejaVu'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans-Bold.ttf'); }
+@font-face { font-family: 'DejaVuMono'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono.ttf'); }
+@font-face { font-family: 'DejaVuMono'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono-Bold.ttf'); }
+
+@page { size: A4; margin: 1.4cm 1.3cm 1.5cm 1.3cm; }
+
+body {
+  font-family: 'DejaVu', 'Segoe UI', Arial, sans-serif;
+  font-size: 9.5pt; line-height: 1.45; color: #1c1c1c;
+  max-width: 19cm; margin: 0 auto; padding: 18px;
+}
+h1 { font-size: 19pt; color: #123a6b; line-height: 1.25; margin: 0 0 8px 0;
+     border-bottom: 2.5px solid #123a6b; padding-bottom: 8px; }
+h2 { font-size: 13.5pt; color: #14508f; margin: 20px 0 8px 0;
+     border-bottom: 1px solid #c5d6ea; padding-bottom: 4px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1c5e9e; margin: 14px 0 6px 0; page-break-after: avoid; }
+p  { margin: 5px 0; text-align: justify; }
+ul, ol { margin: 5px 0 8px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+strong { color: #0f2f57; }
+code { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 8.5pt;
+       background: #eef1f5; padding: 0 2px; }
+pre { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 7.6pt;
+      background: #f4f6f8; border: 0.7px solid #d4dbe4; border-left: 3px solid #14508f;
+      padding: 7px 8px; white-space: pre-wrap; word-wrap: break-word;
+      page-break-inside: avoid; line-height: 1.3; }
+pre code { background: none; padding: 0; font-size: 7.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px 0;
+        font-size: 8.3pt; page-break-inside: avoid; }
+th { background: #dce7f4; color: #0f2f57; border: 0.7px solid #8fa8c4;
+     padding: 4px 6px; text-align: left; }
+td { border: 0.7px solid #aebfd4; padding: 3.6px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f9fc; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6;
+             border-left: 3px solid #e0a800; color: #4a3c10; }
+hr { border: none; border-top: 1px solid #ccd6e2; margin: 16px 0; }
+a { color: #14508f; }
+</style>
+</head>
+<body>
+<h1>4-Channel Quad Processor for 3 Analog DVR Cameras — Buying &amp; Compatibility Guide</h1>
+<p><strong>Document type:</strong> Publication-grade technical guide refined from a complete chat
+<strong>Domain:</strong> Analog CCTV · CVBS/AHD compatibility · quad processor procurement
+<strong>Source:</strong> User-pasted chat — "can i make a cam like this with 3 manual analog dvr cams ? wht was the procedure" (responder: Max)
+<strong>Refined:</strong> 2026-12-07</p>
+<hr>
+<h2>1. Abstract</h2>
+<p>This report refines the chat into a complete buying and compatibility guide for building a combined multi-camera view from <strong>3 manual analog DVR cameras</strong> using a <strong>4-channel CCTV quad processor</strong>. The source states plainly that the responder cannot browse the internet or share live links, so it delivers <strong>exact search terms and product names</strong> for Amazon, AliExpress, eBay, Flipkart/IndiaMART; <strong>specific models to look for</strong> (Secureye, CP Plus, Speco, generic 4CH BNC); an <strong>expected price table</strong> (₹1,000–₹2,500 / $20–$45 / £18–£40 / $15–$30); a <strong>five-point pre-buy checklist</strong> (4 BNC inputs, 1 BNC main output, Quad+Full+Auto modes, 12 CV power, CVBS compatibility); the <strong>critical CVBS-vs-AHD compatibility rule</strong> (CVBS/960H/D1 works with any quad processor; AHD/HD-TVI/HD-CVI needs a specifically labeled "AHD Quad Processor" with its own search terms); and an <strong>AliExpress pro tip</strong> (4+ stars, 100+ orders, free shipping, under $25). The chat's actual wiring/operation procedure for connecting three cameras is <strong>not contained in the source</strong> and is flagged rather than invented (F1), as is the unresolved closing offer to identify the user's camera type (F6).</p>
+<hr>
+<h2>2. Aim and Objectives</h2>
+<h3>2.1 Aim</h3>
+<p>To determine <strong>how to build a combined camera setup ("a cam like this") from 3 manual analog DVR cameras</strong> — specifically, which device to buy, what to verify before buying, and what it should cost.</p>
+<h3>2.2 Objectives</h3>
+<ol>
+<li>Identify the device class that combines multiple analog camera feeds: a <strong>4-channel CCTV quad processor / video splitter / multiplexer (BNC)</strong>.</li>
+<li>Provide exact, copy-paste <strong>search terms per marketplace</strong> (Amazon, AliExpress, eBay, Flipkart/IndiaMART).</li>
+<li>Name <strong>specific products</strong> to look for and an expected <strong>price range by region</strong>.</li>
+<li>Define the <strong>pre-buy checklist</strong> (connectors, modes, power, compatibility).</li>
+<li>Resolve the <strong>compatibility decision</strong>: CVBS/Analog versus AHD/HD-TVI/HD-CVI, including the alternate search terms for HD-analog cameras.</li>
+</ol>
+<hr>
+<h2>3. Originating User Question (verbatim)</h2>
+<blockquote>
+<p>can i make a cam like this with 3 manual analog dvr cams ? wht was the procedure</p>
+</blockquote>
+<p><strong>Context note:</strong> "like this" refers to context not included in the paste (possibly an image or earlier message) — Flag F2. The response addresses <strong>procurement</strong> (what to buy and how to find it); a full wiring/operation procedure is not given in the source — Flag F1.</p>
+<p><strong>Opening constraint stated by the responder:</strong> "I can't browse the internet or share live links, but I can give you <strong>exact search terms and product names</strong> to find it quickly on major sites."</p>
+<hr>
+<h2>4. Requirement Statement — Must / Must Not</h2>
+<h3>4.1 Must</h3>
+<ul>
+<li>The device must have <strong>4 BNC inputs</strong> (not RCA).</li>
+<li>The device must have <strong>1 BNC main output</strong>.</li>
+<li>The device must support <strong>Quad + Full + Auto modes</strong>.</li>
+<li>The device must use <strong>12V DC power</strong> (adapter usually included).</li>
+<li>The device must be <strong>compatible with the camera type</strong> (CVBS/Analog — most old cameras are).</li>
+<li>The purchase channel must match the region/budget using the provided search terms.</li>
+</ul>
+<h3>4.2 Must Not</h3>
+<ul>
+<li>Must <strong>not</strong> buy a standard CVBS quad processor if the cameras are HD analog (AHD/HD-TVI/HD-CVI) — those need an <strong>"AHD Quad Processor" specifically labeled</strong>.</li>
+<li>Must <strong>not</strong> choose <strong>RCA</strong> connectors — the checklist requires BNC.</li>
+<li>Must <strong>not</strong> rely on shared live links from the responder — the source states it cannot browse the internet or share live links.</li>
+</ul>
+<hr>
+<h2>5. Theory — What the Device Is and Why It Fits</h2>
+<ul>
+<li>The target device class is a <strong>4-channel CCTV Quad Processor</strong> (also sold as <strong>Color Quad Video Splitter</strong>, <strong>CCTV Quad Multiplexer</strong>, <strong>Video Quad Splitter</strong>).</li>
+<li><strong>Quad + Full + Auto modes</strong> are the standard operating modes named in the source: multiple cameras combined on one screen (quad), single camera full-screen (full), and automatic cycling (auto).</li>
+<li><strong>Input/output model (from the checklist):</strong> 4 BNC inputs receive the cameras; <strong>1 BNC main output</strong> carries the combined signal onward (to a monitor or DVR input).</li>
+<li><strong>Why a 4-channel unit for 3 cameras:</strong> the source consistently recommends 4-channel devices; using three of the four inputs is the natural fit — the source does not state what happens to the unused fourth input (Flag F1).</li>
+<li><strong>Signal-type theory (the compatibility rule):</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Camera output type</th>
+<th>Examples</th>
+<th>Works with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CVBS / Analog</td>
+<td>960H, D1 — "most old cameras are"</td>
+<td>✓ Any quad processor</td>
+</tr>
+<tr>
+<td>HD analog</td>
+<td>AHD, HD-TVI, HD-CVI</td>
+<td>✗ Only an <strong>"AHD Quad Processor"</strong> (specifically labeled)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>6. Apparatus</h2>
+<h3>6.1 What You Already Have</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Detail (from source)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cameras</td>
+<td><strong>3 manual analog DVR cameras</strong> — output type must be identified first (CVBS vs AHD/TVI/CVI)</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 What to Buy — Device Specification</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inputs</td>
+<td><strong>4 BNC inputs</strong> (not RCA)</td>
+</tr>
+<tr>
+<td>Output</td>
+<td><strong>1 BNC main output</strong></td>
+</tr>
+<tr>
+<td>Modes</td>
+<td><strong>Quad + Full + Auto</strong></td>
+</tr>
+<tr>
+<td>Power</td>
+<td><strong>12V DC</strong> (adapter usually included)</td>
+</tr>
+<tr>
+<td>Compatibility</td>
+<td>CVBS/Analog (960H, D1) — or AHD-labeled unit for HD analog</td>
+</tr>
+<tr>
+<td>Form</td>
+<td>Standalone quad processor / splitter / multiplexer</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>7. Compatibility Analysis — Decide Before You Buy</h2>
+<p><strong>Step 1: Check your cameras' output type.</strong></p>
+<ul>
+<li><strong>CVBS / Analog (960H, D1)</strong> → ✓ Works with any quad processor.</li>
+<li><strong>AHD / HD-TVI / HD-CVI</strong> → ✗ Needs an <strong>"AHD Quad Processor"</strong> (specifically labeled).</li>
+</ul>
+<p><strong>Step 2: If your cameras are HD analog, search these instead:</strong></p>
+<ul>
+<li><code>AHD Quad Processor 4CH</code></li>
+<li><code>1080P AHD Video Quad Splitter</code></li>
+</ul>
+<p><strong>Step 3 (offered in the source, unresolved):</strong> the responder closed with — <em>"Want me to help you figure out which type (CVBS or AHD) your cameras are, so you buy the correct processor?"</em> — this follow-up is pending in the original chat (Flag F6).</p>
+<hr>
+<h2>8. Procurement Procedure — Exact Search Terms and Products</h2>
+<h3>8.1 Search Terms (Copy-Paste These)</h3>
+<p><strong>On Amazon (India / US / UK):</strong></p>
+<ul>
+<li><code>4 Channel CCTV Quad Processor BNC</code></li>
+<li><code>Color Quad Video Splitter 4CH</code></li>
+<li><code>CCTV Quad Multiplexer BNC Analog</code></li>
+</ul>
+<p><strong>On AliExpress (cheapest, ships worldwide):</strong></p>
+<ul>
+<li><code>4CH CCTV Color Quad Processor</code></li>
+<li><code>BNC Video Quad Splitter Analog Camera</code></li>
+<li><code>4 Channel Video Multiplexer CCTV</code></li>
+</ul>
+<p><strong>On eBay:</strong></p>
+<ul>
+<li><code>CCTV Quad Processor 4 Channel BNC</code></li>
+<li><code>Analog Video Quad Splitter</code></li>
+</ul>
+<p><strong>On Flipkart / IndiaMART (India):</strong></p>
+<ul>
+<li><code>CCTV Quad Processor</code></li>
+<li><code>4 Channel Video Splitter BNC</code></li>
+</ul>
+<h3>8.2 Specific Product Names to Look For</h3>
+<ul>
+<li><strong>Secureye 4CH Color Quad Processor</strong></li>
+<li><strong>CP Plus Quad Processor</strong> (older models)</li>
+<li><strong>Speco Technologies Color Quad</strong></li>
+<li><strong>Generic "4CH BNC Color Quad Processor"</strong> (Chinese, cheapest)</li>
+</ul>
+<h3>8.3 Pre-Buy Checklist (✓ What to Check Before Buying)</h3>
+<ol>
+<li>✓ <strong>4 BNC inputs</strong> (not RCA)</li>
+<li>✓ <strong>1 BNC main output</strong></li>
+<li>✓ Supports <strong>Quad + Full + Auto modes</strong></li>
+<li>✓ <strong>12V DC power</strong> (adapter usually included)</li>
+<li>✓ <strong>Compatible with your camera type</strong> (CVBS/Analog — most old cameras are)</li>
+</ol>
+<h3>8.4 Pro Tip — AliExpress Filtering</h3>
+<p>Go to <strong>AliExpress</strong> and filter by:</p>
+<ul>
+<li><strong>4+ star rating</strong></li>
+<li><strong>100+ orders</strong></li>
+<li><strong>Free shipping</strong></li>
+</ul>
+<p>You'll get a reliable unit for <strong>under $25 shipped</strong>.</p>
+<hr>
+<h2>9. Price Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>India</td>
+<td>₹1,000 – ₹2,500</td>
+</tr>
+<tr>
+<td>USA</td>
+<td>$20 – $45</td>
+</tr>
+<tr>
+<td>UK</td>
+<td>£18 – £40</td>
+</tr>
+<tr>
+<td>AliExpress (global)</td>
+<td>$15 – $30</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Source table header rendered as "RegionPrice" — normalized to Region | Price; Flag F4.)</em></p>
+<hr>
+<h2>10. Features (of the Recommended Device Class)</h2>
+<ul>
+<li>4-channel BNC input combining (quad view) with a single BNC main output.</li>
+<li>Three operating modes: <strong>Quad, Full, Auto</strong>.</li>
+<li>Runs on standard <strong>12V DC</strong>, typically with the adapter included.</li>
+<li>Broad CVBS/Analog (960H/D1) compatibility — "most old cameras are" this type.</li>
+<li>Purpose-built variants exist for HD analog (<strong>AHD Quad Processor</strong>, 1080P).</li>
+<li>Widely available across Amazon, AliExpress, eBay, Flipkart, IndiaMART with named brands (Secureye, CP Plus, Speco) and cheap generic options.</li>
+</ul>
+<hr>
+<h2>11. Advantages</h2>
+<ul>
+<li><strong>Solves the multi-camera view with existing hardware</strong> — 3 manual analog DVR cameras stay in service.</li>
+<li><strong>Cheap and simple</strong> — $15–$45 class device, no software, no PC.</li>
+<li><strong>Clear compatibility rule</strong> avoids buying the wrong unit (CVBS vs AHD decision up front).</li>
+<li><strong>Multiple marketplaces and brands</strong> — options at every budget, from generic Chinese units to Secureye/CP Plus/Speco.</li>
+<li><strong>Standard connectors and power</strong> — BNC in/out, 12V DC with included adapter.</li>
+<li><strong>Mode flexibility</strong> — Quad (all cameras), Full (one camera), Auto (cycling).</li>
+</ul>
+<hr>
+<h2>12. Disadvantages and Limitations</h2>
+<ul>
+<li><strong>The actual wiring/operation procedure is not in the source</strong> — the question asked "wht was the procedure" and the answer covers procurement only (Flag F1).</li>
+<li><strong>Camera-type risk</strong> — buying a CVBS quad for AHD/TVI/CVI cameras means it will not work; the label must say AHD for HD analog (§7).</li>
+<li><strong>No link-based help</strong> — the responder cannot browse the internet or share live links; you must search manually with the given terms.</li>
+<li><strong>4-channel device for 3 cameras</strong> — the source does not explain the unused fourth input's behavior (Flag F1).</li>
+<li><strong>Analog-only path</strong> — the guide is scoped to CVBS/AHD-class analog gear; no IP/digital camera coverage.</li>
+<li><strong>"Like this" context missing</strong> — the exact target configuration the user pictured is not in the paste (Flag F2).</li>
+</ul>
+<hr>
+<h2>13. Precautions</h2>
+<ol>
+<li><strong>Identify your camera output type first</strong> — CVBS (960H/D1) vs AHD/HD-TVI/HD-CVI — before ordering (§7).</li>
+<li><strong>Require BNC, not RCA</strong> — the checklist explicitly says "4 BNC inputs (not RCA)".</li>
+<li><strong>If HD analog, the listing must say "AHD Quad Processor"</strong> — a standard quad will not accept AHD/TVI/CVI signals.</li>
+<li><strong>Confirm Quad + Full + Auto modes</strong> in the product listing before paying.</li>
+<li><strong>Confirm 12V DC power and included adapter</strong> — avoid units with unspecified power.</li>
+<li><strong>On AliExpress, apply the pro-tip filters</strong> (4+ stars, 100+ orders, free shipping) to avoid unreliable units.</li>
+<li><strong>Cross-check the price ranges</strong> — if a deal is far outside ₹1,000–₹2,500 / $15–$45, verify specs carefully (ranges are the source's expected values).</li>
+<li><strong>Do not expect live links from the responder</strong> — it stated it cannot browse the internet or share links; use the copy-paste search terms instead.</li>
+</ol>
+<hr>
+<h2>14. Enhancements, Advancements, and Future-Proofing</h2>
+<h3>14.1 Enhancements Directly Implied by the Source</h3>
+<ul>
+<li><strong>Resolve the camera-type question first</strong> — the responder's open offer ("help you figure out which type (CVBS or AHD) your cameras are") is the natural next step before any purchase (Flag F6).</li>
+<li><strong>Use the HD-analog search terms if applicable</strong> — <code>AHD Quad Processor 4CH</code>, <code>1080P AHD Video Quad Splitter</code> — for AHD/TVI/CVI cameras.</li>
+<li><strong>Apply the AliExpress quality filters</strong> (4+ stars, 100+ orders, free shipping) as the default buying rule.</li>
+</ul>
+<h3>14.2 Advancements Represented in the Source</h3>
+<ul>
+<li>Device class spans standard CVBS quads and purpose-built <strong>AHD 1080P quad processors</strong> — an upgrade path that keeps analog cabling while moving to HD resolution.</li>
+<li>Named brand options (Secureye, CP Plus, Speco) versus generics — a quality/reliability ladder at different prices.</li>
+</ul>
+<h3>14.3 Future-Proofing</h3>
+<ul>
+<li>Choosing the correct signal class now (CVBS vs AHD) prevents a wasted purchase and a second order.</li>
+<li>A 4-channel unit leaves <strong>one spare input</strong> for a fourth camera later (the source does not detail idle-input behavior — Flag F1).</li>
+<li>The search-term list is reusable across marketplaces whenever the unit needs replacement or expansion.</li>
+</ul>
+<hr>
+<h2>15. Cost Analysis (from the source)</h2>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Expected price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>India</td>
+<td>₹1,000 – ₹2,500</td>
+</tr>
+<tr>
+<td>USA</td>
+<td>$20 – $45</td>
+</tr>
+<tr>
+<td>UK</td>
+<td>£18 – £40</td>
+</tr>
+<tr>
+<td>AliExpress (global)</td>
+<td>$15 – $30</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pro-tip target:</strong> a reliable unit for <strong>under $25 shipped</strong> from AliExpress using the stated filters.</p>
+<hr>
+<h2>16. User Questions and Doubts</h2>
+<h3>16.1 Asked in the Chat (verbatim)</h3>
+<p><strong>Q.</strong> "can i make a cam like this with 3 manual analog dvr cams ? wht was the procedure"
+<strong>A (as given):</strong> procurement guidance — search terms, product names, prices, pre-buy checks, and the CVBS/AHD compatibility rule; no wiring/operation procedure was included (Flags F1, F2).</p>
+<h3>16.2 Questions This Guide Answers</h3>
+<p><strong>Q1. What device combines 3 analog cameras into one view?</strong>
+<strong>A.</strong> A <strong>4-channel CCTV quad processor</strong> (a.k.a. color quad video splitter / CCTV quad multiplexer, BNC) — 4 BNC inputs, 1 BNC main output, Quad/Full/Auto modes (§5, §6).</p>
+<p><strong>Q2. What exact search terms should I use?</strong>
+<strong>A.</strong> Marketplace-specific lists in §8.1 (Amazon, AliExpress, eBay, Flipkart/IndiaMART).</p>
+<p><strong>Q3. Which specific products should I look for?</strong>
+<strong>A.</strong> Secureye 4CH Color Quad Processor · CP Plus Quad Processor (older models) · Speco Technologies Color Quad · Generic "4CH BNC Color Quad Processor" (cheapest) (§8.2).</p>
+<p><strong>Q4. What should it cost?</strong>
+<strong>A.</strong> India ₹1,000–₹2,500 · USA $20–$45 · UK £18–$40 · AliExpress $15–$30; under $25 shipped with the pro-tip filters (§9, §15).</p>
+<p><strong>Q5. What must I check before buying?</strong>
+<strong>A.</strong> Five checks: 4 BNC inputs (not RCA) · 1 BNC main output · Quad+Full+Auto modes · 12V DC (adapter included) · camera-type compatibility (§8.3).</p>
+<p><strong>Q6. Will it work with my cameras?</strong>
+<strong>A.</strong> If the cameras are <strong>CVBS/Analog (960H, D1)</strong> → yes, any quad processor. If they are <strong>AHD/HD-TVI/HD-CVI</strong> → you need a specifically labeled <strong>"AHD Quad Processor"</strong> (§7).</p>
+<p><strong>Q7. What if my cameras are HD analog?</strong>
+<strong>A.</strong> Search <code>AHD Quad Processor 4CH</code> or <code>1080P AHD Video Quad Splitter</code> (§7).</p>
+<p><strong>Q8. How do I buy reliably on AliExpress?</strong>
+<strong>A.</strong> Filter: 4+ star rating, 100+ orders, free shipping → reliable unit under $25 shipped (§8.4).</p>
+<p><strong>Q9. Can the responder send me links?</strong>
+<strong>A.</strong> No — it stated: "I can't browse the internet or share live links" (§3).</p>
+<p><strong>Q10. How do I run the full wiring procedure with 3 cameras?</strong>
+<strong>A.</strong> <strong>Not answered in this source</strong> — the chat covers procurement only; the wiring/operation procedure must be obtained elsewhere (Flag F1). Nothing has been invented here.</p>
+<hr>
+<h2>17. Open Items, Placeholders, and Contradictions (flags)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Incomplete answer</td>
+<td>"wht was the procedure"</td>
+<td>The question explicitly asks for the procedure; the response provides procurement guidance (search terms, checks, prices) only. No wiring, connection, mode-selection, or recording procedure appears in the source — deliberately not invented here. Also unaddressed: behavior of the 4th unused input with 3 cameras.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Missing context</td>
+<td>"a cam like this"</td>
+<td>The referenced target (likely an image or earlier message) is not part of the paste; the exact configuration the user pictured cannot be verified.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Paste artifacts</td>
+<td>Numbered header "1. Max / 2. …"</td>
+<td>The paste's ordered-list numbering around the responder label was normalized into plain headings; content unchanged.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Formatting</td>
+<td>"RegionPrice" table header</td>
+<td>The price table's header cells were merged in the source; normalized to two columns "Region</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Constraint</td>
+<td>No browsing / no links</td>
+<td>The responder stated it cannot browse the internet or share live links; the guide therefore substitutes exact search terms. Preserved as a source constraint.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Pending offer</td>
+<td>CVBS-or-AHD identification</td>
+<td>Source closes with an open question offering to help identify the camera type — unresolved follow-up in the original chat.</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Note</td>
+<td>"12V DC power" rendering</td>
+<td>The source checklist line reads "12V DC power" (rendered "12 CV" in one paste artifact); normalized to <strong>12V DC</strong> per the same line's own text.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>18. Refinement Summary</h2>
+<h3>18.1 Structural changes made</h3>
+<ul>
+<li>Reordered the chat into a publication-grade guide: Abstract → Aim/Objectives → Verbatim Question → Must/Must-Not → Theory → Apparatus → Compatibility Analysis → Procurement Procedure → Prices → Features → Advantages → Disadvantages → Precautions → Enhancements/Future-Proofing → Cost → Q&amp;A → Flags → this summary.</li>
+<li>Converted the source's bulleted marketplace lists into four labeled search-term groups; kept every search term, product name, price, and checklist item verbatim.</li>
+<li>Split the compatibility note into a decision table (§7) with the HD-analog fallback search terms as explicit steps.</li>
+<li>Added labeled sections the source implied: <strong>Requirements</strong>, <strong>Compatibility Analysis</strong>, <strong>Precautions</strong>, <strong>Enhancements/Future-Proofing</strong>, <strong>Q&amp;A</strong>, <strong>Flags</strong> — all grounded in the pasted chat.</li>
+</ul>
+<h3>18.2 Redundancies consolidated</h3>
+<ul>
+<li>The CVBS/AHD compatibility rule appears in the source twice (checklist item + "Important Compatibility Note") — consolidated into §7 with cross-references from §4, §6, and §13.</li>
+<li>The AliExpress pro tip and the "under $25" claim appear together — stated once in §8.4 and referenced in §15.</li>
+<li>Price figures appear in the source's price table and the pro tip — the table is authoritative (§9/§15), the tip quotes the $25 target only.</li>
+</ul>
+<h3>18.3 Ambiguities, contradictions, and incomplete placeholders found in the source</h3>
+<ul>
+<li><strong>F1</strong> — the requested "procedure" (wiring/operation with 3 cameras, unused 4th input) is absent from the answer; procurement only.</li>
+<li><strong>F2</strong> — "a cam like this" references missing context.</li>
+<li><strong>F3</strong> — numbered paste artifacts normalized.</li>
+<li><strong>F4</strong> — "RegionPrice" merged header fixed to two columns.</li>
+<li><strong>F5</strong> — responder cannot browse/share links (source-stated constraint).</li>
+<li><strong>F6</strong> — closing offer to identify CVBS vs AHD is an unresolved follow-up.</li>
+<li><strong>F7</strong> — "12 CV" paste artifact normalized to "12V DC" per the source's own wording.</li>
+</ul>
+<p><em>End of report.</em></p>
+</body>
+</html>
