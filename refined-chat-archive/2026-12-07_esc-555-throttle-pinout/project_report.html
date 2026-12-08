@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESC Throttle Generator — 555 Timer Master Pin-Out Connection Table — Project Report</title>
+<style>
+@font-face { font-family: 'DejaVu'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans.ttf'); }
+@font-face { font-family: 'DejaVu'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans-Bold.ttf'); }
+@font-face { font-family: 'DejaVuMono'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono.ttf'); }
+@font-face { font-family: 'DejaVuMono'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono-Bold.ttf'); }
+
+@page { size: A4; margin: 1.4cm 1.3cm 1.5cm 1.3cm; }
+
+body {
+  font-family: 'DejaVu', 'Segoe UI', Arial, sans-serif;
+  font-size: 9.5pt; line-height: 1.45; color: #1c1c1c;
+  max-width: 19cm; margin: 0 auto; padding: 18px;
+}
+h1 { font-size: 19pt; color: #123a6b; line-height: 1.25; margin: 0 0 8px 0;
+     border-bottom: 2.5px solid #123a6b; padding-bottom: 8px; }
+h2 { font-size: 13.5pt; color: #14508f; margin: 20px 0 8px 0;
+     border-bottom: 1px solid #c5d6ea; padding-bottom: 4px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1c5e9e; margin: 14px 0 6px 0; page-break-after: avoid; }
+p  { margin: 5px 0; text-align: justify; }
+ul, ol { margin: 5px 0 8px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+strong { color: #0f2f57; }
+code { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 8.5pt;
+       background: #eef1f5; padding: 0 2px; }
+pre { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 7.6pt;
+      background: #f4f6f8; border: 0.7px solid #d4dbe4; border-left: 3px solid #14508f;
+      padding: 7px 8px; white-space: pre-wrap; word-wrap: break-word;
+      page-break-inside: avoid; line-height: 1.3; }
+pre code { background: none; padding: 0; font-size: 7.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px 0;
+        font-size: 8.3pt; page-break-inside: avoid; }
+th { background: #dce7f4; color: #0f2f57; border: 0.7px solid #8fa8c4;
+     padding: 4px 6px; text-align: left; }
+td { border: 0.7px solid #aebfd4; padding: 3.6px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f9fc; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6;
+             border-left: 3px solid #e0a800; color: #4a3c10; }
+hr { border: none; border-top: 1px solid #ccd6e2; margin: 16px 0; }
+a { color: #14508f; }
+</style>
+</head>
+<body>
+<h1>ESC Throttle Generator — 555 Timer Master Pin-Out Connection Table — Project Report</h1>
+<p><strong>Document type:</strong> Publication-grade technical report refined from a complete chat
+<strong>Domain:</strong> 555 timer · ESC/PWM throttle control (1.0–2.0 ms @ 50 Hz) · brushless power wiring · node verification
+<strong>Source:</strong> User-pasted chat — "Esc" (responder: Max)
+<strong>Refined:</strong> 2026-12-07</p>
+<hr>
+<h2>1. Abstract</h2>
+<p>This report presents the <strong>complete master pin-out connection table — every pin of every component</strong> — for a <strong>555 timer ESC throttle-generator circuit</strong>: an NE555-style timer producing an <strong>active-HIGH PWM pulse of 1.0–2.0 ms at 50 Hz</strong> into an ESC's servo signal wire, powered from the <strong>ESC's internal BEC (+5 V)</strong> for the logic and a <strong>12 V battery</strong> (thick wires only) for the motor. All <strong>34 connection rows</strong> are reconstructed from the paste's fused table (Flag F2) covering the 555 (Pins 1–8), <strong>R1 10 kΩ potentiometer</strong> (rheostat-wired throttle), <strong>R3 15 kΩ</strong> (sets ~1.04 ms minimum pulse), <strong>R2 270 kΩ</strong> (sets ~18.7 ms LOW → 50 Hz), <strong>D1 1N4148</strong> (charge bypass / discharge isolation), <strong>C1 100 nF</strong> (timing ramp), <strong>C2 10 nF</strong> (CTRL bypass), the ESC's thin servo wires (SIG/+5 V BEC/GND), thick power wires (+12 V/GND), three motor phases, the 12 V battery, and the brushless motor. The <strong>five-node verification checklist</strong> (+5 V rail, Node A discharge junction, Node B timing junction, GND bus, isolated +12 V rail) and the <strong>charge/discharge current-flow paths</strong> are preserved verbatim; key warnings — <strong>"5V ONLY — never 12V!"</strong> at Pin 8, <strong>"12V ONLY, do NOT connect to 555"</strong> at the thick red wire, and the <strong>mandatory common ground</strong> — are carried into Precautions. Ten flags (F1–F10) record the paste artifacts and missing content (no schematic, no value derivations, no BEC budget, no costs).</p>
+<hr>
+<h2>2. Aim and Objectives</h2>
+<h3>2.1 Aim</h3>
+<p>To document <strong>every pin of every component</strong> of the ESC throttle-generator circuit as a single authoritative connection table, verified against a node checklist and current-flow summary, so the circuit can be built and debugged pin-for-pin.</p>
+<h3>2.2 Objectives</h3>
+<ol>
+<li>Reconstruct the 34-row master pin-out table with all connects-to lists and notes intact.</li>
+<li>Summarize the five electrical nodes as a verification checklist.</li>
+<li>State the charge/discharge current-flow phases with the diode's role.</li>
+<li>Consolidate component list, timing parameters, and safety rules (5 V vs 12 V domains).</li>
+</ol>
+<hr>
+<h2>3. Originating User Question (verbatim)</h2>
+<p><strong>Chat title:</strong> "Esc"</p>
+<p>The chat is a single technical answer (responder: <strong>Max</strong>) with no separate question text beyond the title (Flag F1). It opens with the heading <strong>"Complete Master Pin-Out Connection Table — Every Pin of Every Component"</strong>, followed by the <strong>"Electrical Node Summary (Verification Checklist)"</strong> and the <strong>"Current Flow Summary"</strong>.</p>
+<hr>
+<h2>4. Requirement Statement — Must / Must Not</h2>
+<h3>4.1 Must</h3>
+<ul>
+<li>Cover <strong>every pin of every component</strong>: 555 (8 pins), R1 (3 pins), R3 (2 legs), D1 (anode/cathode), R2 (2 legs), C1/C2 (+/−), ESC thin (3 wires), ESC thick (2 wires), ESC motor (3 phases), battery (±), motor (3 wires) — 34 rows.</li>
+<li>Signal spec: <strong>Active-HIGH PWM, 1.0–2.0 ms @ 50 Hz</strong> from 555 Pin 3 to the ESC's white/orange wire.</li>
+<li>Power split: <strong>logic on the ESC BEC +5 V</strong>; <strong>motor on 12 V thick wires only</strong>.</li>
+<li>Provide a <strong>node verification checklist</strong> (+5 V, Node A, Node B, GND, +12 V) and <strong>current-flow phases</strong>.</li>
+<li>Preserve all timing figures: ~1.04 ms minimum pulse, ~18.7 ms LOW, ⅓/⅔ VCC thresholds.</li>
+</ul>
+<h3>4.2 Must Not</h3>
+<ul>
+<li>Must <strong>not</strong> put 12 V on the 555 (<strong>"5V ONLY — never 12V!"</strong>, Pin 8).</li>
+<li>Must <strong>not</strong> feed the ESC thick red wire from anything but the battery (<strong>"12V ONLY, do NOT connect to 555"</strong>).</li>
+<li>Must <strong>not</strong> connect R2 or D1 to Pin 1 (explicit note on row 1).</li>
+<li>Must <strong>not</strong> separate the grounds — the ESC signal requires a <strong>shared GND</strong> with the 555 ("MUST share ground with 555 or signal won't work").</li>
+</ul>
+<hr>
+<h2>5. System Overview</h2>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Elements</th>
+<th>Rail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Signal generation (logic)</strong></td>
+<td>555 timer + R1/R2/R3/D1/C1/C2 → PWM to ESC thin white/orange</td>
+<td><strong>+5 V from ESC BEC</strong> (thin red), common GND</td>
+</tr>
+<tr>
+<td><strong>Motor power</strong></td>
+<td>12 V battery → ESC thick red/black → 3-phase output → brushless motor</td>
+<td><strong>+12 V isolated</strong> from the 555 circuit</td>
+</tr>
+<tr>
+<td><strong>Interface</strong></td>
+<td>ESC servo connector (SIG, +5 V BEC, GND)</td>
+<td>BEC powers the 555; signal is 50 Hz throttle</td>
+</tr>
+</tbody>
+</table>
+<p>The 555 runs as a modified astable whose <strong>charge path</strong> (through R1 wiper → R3 → D1) sets the 1–2 ms HIGH time and whose <strong>discharge path</strong> (through R2 into Pin 7) sets the ~18.7 ms LOW time — together a 20 ms frame (50 Hz) with throttle-shaped pulse width.</p>
+<hr>
+<h2>6. Complete Master Pin-Out Connection Table (34 rows, reconstructed)</h2>
+<p><em>(The paste fused the column header with row numbers — e.g., "…Notes / Purpose1555 Timer IC", "…never 12V!9R1" — reconstructed into proper rows; all cell contents unchanged — Flag F2; stray bold markers normalized — Flag F3.)</em></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Component</th>
+<th>Pin / Leg</th>
+<th>Pin Name / Polarity</th>
+<th>Connects To (Every Node)</th>
+<th>Notes / Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>555 Timer IC</td>
+<td>Pin 1</td>
+<td>GND</td>
+<td>Common GND bus → C1 (−), C2 (−), ESC thin Black wire, ESC thick Black wire, 12V Battery (−)</td>
+<td>Chip ground reference. <strong>Do NOT connect R2 or D1 here.</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>555 Timer IC</td>
+<td>Pin 2</td>
+<td>TRIG (Trigger)</td>
+<td>555 Pin 6, C1 (+), R2 Leg 1, D1 Cathode (striped end)</td>
+<td>Fires when voltage drops below ⅓ VCC. Tied to Pin 6.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>555 Timer IC</td>
+<td>Pin 3</td>
+<td>OUT (Output)</td>
+<td>ESC thin White / Orange signal wire</td>
+<td>Active-HIGH PWM pulse, 1.0–2.0 ms @ 50 Hz.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>555 Timer IC</td>
+<td>Pin 4</td>
+<td>RESET</td>
+<td>555 Pin 8, +5V Rail (ESC thin Red wire, R1 Pin 1)</td>
+<td>Tied HIGH to keep timer always enabled.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>555 Timer IC</td>
+<td>Pin 5</td>
+<td>CTRL (Control V)</td>
+<td>C2 (+) positive leg → (C2 negative to GND)</td>
+<td>Noise bypass on internal ⅔ VCC reference.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>555 Timer IC</td>
+<td>Pin 6</td>
+<td>THRESH (Threshold)</td>
+<td>555 Pin 2, C1 (+), R2 Leg 1, D1 Cathode (striped end)</td>
+<td>Resets when voltage exceeds ⅔ VCC. Tied to Pin 2.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>555 Timer IC</td>
+<td>Pin 7</td>
+<td>DISCH (Discharge)</td>
+<td>R2 Leg 2, D1 Anode (non-striped), R3 Leg 2</td>
+<td>Open-collector; sinks to GND internally during LOW phase.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>555 Timer IC</td>
+<td>Pin 8</td>
+<td>VCC (+5V)</td>
+<td>+5V Rail → ESC thin Red wire, 555 Pin 4, R1 Pin 1</td>
+<td><strong>5V ONLY — never 12V!</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td>R1 — 10kΩ Potentiometer</td>
+<td>Pin 1</td>
+<td>CCW End Terminal</td>
+<td>+5V Rail (ESC thin Red, 555 Pin 8, 555 Pin 4)</td>
+<td>Fixed end — receives full +5V.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>R1 — 10kΩ Potentiometer</td>
+<td>Pin 2</td>
+<td>Wiper (middle)</td>
+<td>R3 Leg 1</td>
+<td>Variable output — adjusts charge time (throttle control).</td>
+</tr>
+<tr>
+<td>11</td>
+<td>R1 — 10kΩ Potentiometer</td>
+<td>Pin 3</td>
+<td>CW End Terminal</td>
+<td>Tied to Pin 2 (Wiper) via short jumper</td>
+<td>Converts pot to rheostat; prevents open-circuit if wiper lifts.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>R3 — 15kΩ Resistor</td>
+<td>Leg 1</td>
+<td>—</td>
+<td>R1 Pin 2 (Wiper)</td>
+<td>Receives variable voltage from pot.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>R3 — 15kΩ Resistor</td>
+<td>Leg 2</td>
+<td>—</td>
+<td>Node A → 555 Pin 7, D1 Anode, R2 Leg 2</td>
+<td>Sets minimum pulse width (~1.04 ms).</td>
+</tr>
+<tr>
+<td>14</td>
+<td>D1 — 1N4148 Diode</td>
+<td>Anode</td>
+<td>Non-striped end</td>
+<td>Node A → 555 Pin 7, R2 Leg 2, R3 Leg 2</td>
+<td>Forward-biased during charge — bypasses R2.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>D1 — 1N4148 Diode</td>
+<td>Cathode</td>
+<td>Striped end (band)</td>
+<td>Node B → 555 Pin 2, 555 Pin 6, C1 (+), R2 Leg 1</td>
+<td>Reverse-biased during discharge — isolates R2 from charge path.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>R2 — 270kΩ Resistor</td>
+<td>Leg 1</td>
+<td>—</td>
+<td>Node B → 555 Pin 2, 555 Pin 6, C1 (+), D1 Cathode</td>
+<td>Discharge path from C1.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>R2 — 270kΩ Resistor</td>
+<td>Leg 2</td>
+<td>—</td>
+<td>Node A → 555 Pin 7, D1 Anode, R3 Leg 2</td>
+<td>Sets LOW time (~18.7 ms → 50 Hz).</td>
+</tr>
+<tr>
+<td>18</td>
+<td>C1 — 100nF Capacitor</td>
+<td>Positive (+)</td>
+<td>Longer leg / marked</td>
+<td>Node B → 555 Pin 2, 555 Pin 6, R2 Leg 1, D1 Cathode</td>
+<td>Main timing capacitor.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>C1 — 100nF Capacitor</td>
+<td>Negative (−)</td>
+<td>Shorter leg / marked</td>
+<td>Common GND bus → 555 Pin 1, C2 (−), ESC thin Black, Battery (−)</td>
+<td>Ground reference for timing ramp.</td>
+</tr>
+<tr>
+<td>20</td>
+<td>C2 — 10nF Capacitor</td>
+<td>Positive (+)</td>
+<td>Longer leg / marked</td>
+<td>555 Pin 5 (CTRL) <strong>only</strong></td>
+<td>Decoupling / noise filter.</td>
+</tr>
+<tr>
+<td>21</td>
+<td>C2 — 10nF Capacitor</td>
+<td>Negative (−)</td>
+<td>Shorter leg / marked</td>
+<td>Common GND bus → 555 Pin 1, C1 (−), ESC thin Black, Battery (−)</td>
+<td>Ground reference for bypass.</td>
+</tr>
+<tr>
+<td>22</td>
+<td>ESC Servo Connector (thin wires)</td>
+<td>White / Orange</td>
+<td>SIG (Signal Input)</td>
+<td>555 Pin 3 (OUT)</td>
+<td>Receives 50 Hz PWM throttle command.</td>
+</tr>
+<tr>
+<td>23</td>
+<td>ESC Servo Connector (thin wires)</td>
+<td>Red</td>
+<td>+5V (BEC Output)</td>
+<td>+5V Rail → 555 Pin 8, 555 Pin 4, R1 Pin 1</td>
+<td>Supplies regulated 5 V from ESC's internal BEC.</td>
+</tr>
+<tr>
+<td>24</td>
+<td>ESC Servo Connector (thin wires)</td>
+<td>Black / Brown</td>
+<td>GND</td>
+<td>Common GND bus → 555 Pin 1, C1 (−), C2 (−), Battery (−)</td>
+<td><strong>MUST share ground with 555 or signal won't work.</strong></td>
+</tr>
+<tr>
+<td>25</td>
+<td>ESC Power Input (thick wires)</td>
+<td>Thick Red</td>
+<td>+12V Input</td>
+<td>12V Battery Positive (+)</td>
+<td><strong>High current — 12V ONLY, do NOT connect to 555.</strong></td>
+</tr>
+<tr>
+<td>26</td>
+<td>ESC Power Input (thick wires)</td>
+<td>Thick Black</td>
+<td>GND / Return</td>
+<td>12V Battery Negative (−) + Common GND bus</td>
+<td>Completes high-current return path.</td>
+</tr>
+<tr>
+<td>27</td>
+<td>ESC Motor Output (thick wires)</td>
+<td>Phase A</td>
+<td>—</td>
+<td>Brushless Motor wire 1</td>
+<td>Order irrelevant — swap any two to reverse rotation.</td>
+</tr>
+<tr>
+<td>28</td>
+<td>ESC Motor Output (thick wires)</td>
+<td>Phase B</td>
+<td>—</td>
+<td>Brushless Motor wire 2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>29</td>
+<td>ESC Motor Output (thick wires)</td>
+<td>Phase C</td>
+<td>—</td>
+<td>Brushless Motor wire 3</td>
+<td>—</td>
+</tr>
+<tr>
+<td>30</td>
+<td>12V Battery / PSU</td>
+<td>Positive (+)</td>
+<td>—</td>
+<td>ESC thick Red wire <strong>only</strong></td>
+<td>Main power source.</td>
+</tr>
+<tr>
+<td>31</td>
+<td>12V Battery / PSU</td>
+<td>Negative (−)</td>
+<td>—</td>
+<td>ESC thick Black wire + Common GND bus (555 Pin 1, C1 −, C2 −, ESC thin Black)</td>
+<td>Single-point common ground.</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Brushless Motor</td>
+<td>Wire 1</td>
+<td>Phase A</td>
+<td>ESC Phase A</td>
+<td>—</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Brushless Motor</td>
+<td>Wire 2</td>
+<td>Phase B</td>
+<td>ESC Phase B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Brushless Motor</td>
+<td>Wire 3</td>
+<td>Phase C</td>
+<td>ESC Phase C</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>7. Electrical Node Summary (Verification Checklist, verbatim)</h2>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Voltage</th>
+<th>All Pins/Legs at This Node</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>+5V Rail</strong></td>
+<td>5 V DC</td>
+<td>ESC thin Red • 555 Pin 8 • 555 Pin 4 • R1 Pin 1</td>
+</tr>
+<tr>
+<td><strong>Node A</strong> (Discharge Junction)</td>
+<td>0–5 V switching</td>
+<td>555 Pin 7 • R2 Leg 2 • R3 Leg 2 • D1 Anode</td>
+</tr>
+<tr>
+<td><strong>Node B</strong> (Timing Junction)</td>
+<td>0–5 V ramp</td>
+<td>555 Pin 2 • 555 Pin 6 • C1 (+) • R2 Leg 1 • D1 Cathode</td>
+</tr>
+<tr>
+<td><strong>GND Bus</strong></td>
+<td>0 V</td>
+<td>555 Pin 1 • C1 (−) • C2 (−) • ESC thin Black • ESC thick Black • Battery (−)</td>
+</tr>
+<tr>
+<td><strong>+12V Rail</strong></td>
+<td>12 V DC</td>
+<td>Battery (+) • ESC thick Red <strong>(isolated from 555 circuit)</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>8. Current Flow Summary (verbatim)</h2>
+<p><strong>CHARGE phase (Output HIGH, 1–2 ms):</strong></p>
+<pre><code class="language-text">+5V → R1 (wiper) → R3 → D1 (forward) → C1 (+) → GND
+</code></pre>
+<p><strong>DISCHARGE phase (Output LOW, ~18.7 ms):</strong></p>
+<pre><code class="language-text">C1 (+) → R2 → 555 Pin 7 (internal switch to GND)
+</code></pre>
+<p><em>(D1 is reverse-biased and blocks the charge resistors from affecting discharge time.)</em></p>
+<hr>
+<h2>9. Apparatus / Component List</h2>
+<table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Component</th>
+<th>Value / Spec</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td>555 Timer IC</td>
+<td>555-type (NE555/LM555 class)</td>
+<td>PWM pulse generator, 1.0–2.0 ms @ 50 Hz</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Potentiometer</td>
+<td>10 kΩ (3 terminals)</td>
+<td>Throttle adjustment; wired as rheostat (CW jumpered to wiper)</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Resistor</td>
+<td>15 kΩ</td>
+<td>Charge path from wiper; sets minimum pulse width ~1.04 ms</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Resistor</td>
+<td>270 kΩ</td>
+<td>Discharge path; sets LOW time ~18.7 ms → 50 Hz</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>Diode</td>
+<td>1N4148</td>
+<td>Charge bypass of R2 / discharge isolation of charge path</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>Capacitor</td>
+<td>100 nF (polarized usage: + at Node B)</td>
+<td>Main timing capacitor (0–5 V ramp)</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>Capacitor</td>
+<td>10 nF</td>
+<td>CTRL (Pin 5) noise bypass</td>
+</tr>
+<tr>
+<td>—</td>
+<td>ESC</td>
+<td>Servo-input brushless ESC with internal BEC (+5 V)</td>
+<td>Signal + BEC power (thin), 12 V power (thick), 3-phase motor out</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Battery / PSU</td>
+<td>12 V</td>
+<td>Motor power only (thick red/black)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Brushless Motor</td>
+<td>3-wire</td>
+<td>Phases A/B/C; any-two-swap reverses rotation</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>10. Theory of Operation</h2>
+<ol>
+<li><strong>Throttle-shaped astable.</strong> Pins 2 and 6 are tied (TRIG+THRESH on Node B with C1), Pin 4 tied HIGH, Pin 5 bypassed by C2 — a standard 555 timing core whose charge and discharge resistances are deliberately separated.</li>
+<li><strong>Separate charge path (HIGH time).</strong> Current flows <code>+5V → R1 wiper → R3 → D1 forward → C1 (+) → GND</code>; D1 bypasses R2 during charge, so the 1–2 ms HIGH window is set by R1+R3 (R3 fixing the ~1.04 ms floor).</li>
+<li><strong>Separate discharge path (LOW time).</strong> C1 discharges <code>C1 (+) → R2 → Pin 7 (internal open-collector switch to GND)</code>; D1 is reverse-biased and "blocks the charge resistors from affecting discharge time" — so R2 alone sets ~18.7 ms LOW.</li>
+<li><strong>Frame rate.</strong> HIGH (1–2 ms) + LOW (~18.7 ms) ≈ 20 ms → <strong>50 Hz</strong>, the standard servo/ESC throttle frame; pulse width carries the throttle command (1.0–2.0 ms active-HIGH).</li>
+<li><strong>Thresholds.</strong> Trigger fires below ⅓ VCC, threshold resets above ⅔ VCC; Node B is the 0–5 V ramp; Node A switches 0–5 V as Pin 7 sinks.</li>
+<li><strong>Two isolated power domains.</strong> The 555 runs entirely from the ESC BEC's +5 V; the 12 V battery feeds only the ESC's thick input. The domains meet only at the <strong>single-point common ground</strong> (and through the signal reference), which the source requires for the signal to work.</li>
+<li><strong>Rheostat safety.</strong> R1's CW end jumpered to the wiper converts the pot to a rheostat and "prevents open-circuit if wiper lifts."</li>
+</ol>
+<hr>
+<h2>11. Timing and Signal Parameters (as stated)</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+<th>Set by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output pulse</td>
+<td>Active-HIGH, 1.0–2.0 ms</td>
+<td>R1 (throttle) + R3 floor</td>
+</tr>
+<tr>
+<td>Frame rate</td>
+<td>50 Hz (~20 ms)</td>
+<td>HIGH + LOW sum</td>
+</tr>
+<tr>
+<td>Minimum pulse width</td>
+<td>~1.04 ms</td>
+<td>R3 15 kΩ (row 13)</td>
+</tr>
+<tr>
+<td>LOW time</td>
+<td>~18.7 ms → 50 Hz</td>
+<td>R2 270 kΩ (row 17)</td>
+</tr>
+<tr>
+<td>Trigger threshold</td>
+<td>below ⅓ VCC</td>
+<td>555 internal</td>
+</tr>
+<tr>
+<td>Reset threshold</td>
+<td>above ⅔ VCC</td>
+<td>555 internal (CTRL bypassed by C2)</td>
+</tr>
+<tr>
+<td>Node A / Node B swing</td>
+<td>0–5 V (switching / ramp)</td>
+<td>+5 V rail domain</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>12. 555 Pin Quick Reference (from rows 1–8)</h2>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>Name</th>
+<th>Ties to</th>
+<th>One-line note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>GND</td>
+<td>GND bus (C1 −, C2 −, ESC blacks, battery −)</td>
+<td>Ground reference; no R2/D1 here</td>
+</tr>
+<tr>
+<td>2</td>
+<td>TRIG</td>
+<td>Pin 6, C1 (+), R2 Leg 1, D1 cathode</td>
+<td>Fires below ⅓ VCC</td>
+</tr>
+<tr>
+<td>3</td>
+<td>OUT</td>
+<td>ESC thin white/orange</td>
+<td>1.0–2.0 ms @ 50 Hz active-HIGH</td>
+</tr>
+<tr>
+<td>4</td>
+<td>RESET</td>
+<td>Pin 8 / +5 V rail</td>
+<td>Tied HIGH, always enabled</td>
+</tr>
+<tr>
+<td>5</td>
+<td>CTRL</td>
+<td>C2 (+) only (C2 − to GND)</td>
+<td>Bypasses ⅔ VCC reference</td>
+</tr>
+<tr>
+<td>6</td>
+<td>THRESH</td>
+<td>Pin 2 (same node as TRIG)</td>
+<td>Resets above ⅔ VCC</td>
+</tr>
+<tr>
+<td>7</td>
+<td>DISCH</td>
+<td>R2 Leg 2, D1 anode, R3 Leg 2 (Node A)</td>
+<td>Open-collector sink in LOW phase</td>
+</tr>
+<tr>
+<td>8</td>
+<td>VCC</td>
+<td>+5 V rail (ESC thin red, Pin 4, R1 Pin 1)</td>
+<td><strong>5V ONLY — never 12V!</strong></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>13. Features</h2>
+<ul>
+<li>Single authoritative table: <strong>34 rows covering every pin/leg of every component</strong> with full connects-to lists.</li>
+<li><strong>Five-node verification checklist</strong> with expected voltages for bench probing.</li>
+<li><strong>Charge/discharge current-flow paths</strong> showing exactly how the diode splits timing duties.</li>
+<li>Clear <strong>power-domain split</strong>: BEC +5 V logic vs isolated +12 V motor rail.</li>
+<li>Built-in safety notes (5 V-only Pin 8, 12 V-only thick red, mandatory shared ground, single-point grounding).</li>
+<li>Rheostat-jitter protection on the throttle pot (CW jumper).</li>
+<li>Motor-phase flexibility (swap any two wires to reverse) documented.</li>
+</ul>
+<hr>
+<h2>14. Advantages</h2>
+<ul>
+<li><strong>Pin-for-pin buildability</strong> — every node lists all attached pins, so wiring can be checked in either direction (component → node or node → components).</li>
+<li><strong>Self-verifying</strong> — the node checklist gives measurable voltages (5 V, 0 V, 0–5 V switching/ramp) for multimeter confirmation.</li>
+<li><strong>Two-domain safety by construction</strong> — 12 V physically confined to thick wires; 555 sees only BEC 5 V.</li>
+<li><strong>Stable 50 Hz frame</strong> with throttle range 1.0–2.0 ms — the ESC-standard servo format.</li>
+<li><strong>Diode-separated timing</strong> keeps discharge (~18.7 ms) independent of the throttle resistors — frequency stays put while pulse width varies.</li>
+<li><strong>Common-ground discipline</strong> stated explicitly — the classic failure mode ("signal won't work") is called out.</li>
+<li><strong>Reversible motor direction</strong> needs no extra parts (swap two phases).</li>
+</ul>
+<hr>
+<h2>15. Disadvantages and Limitations</h2>
+<ul>
+<li><strong>No schematic graphic</strong> — the deliverable is tabular/netlist-style; no drawn circuit is provided (Flag F4).</li>
+<li><strong>No value derivations</strong> — ~1.04 ms and ~18.7 ms are stated outcomes; the arithmetic behind R3/R2/C1 selection is not shown (Flag F5).</li>
+<li><strong>No BEC power budget</strong> — the ESC's +5 V must supply the 555 and R1 chain, but BEC current capability is not specified (Flag F6).</li>
+<li><strong>Polarized C1 usage</strong> — C1 is a 100 nF timing cap with defined +/− legs (electrolytic-style guidance); dielectric/tolerance not stated.</li>
+<li><strong>No BOM or costs</strong> (Flag F7).</li>
+<li><strong>Upper throttle bound not derived</strong> — how the pot reaches the 2.0 ms maximum is implied, not calculated (Flag F8).</li>
+<li><strong>555 output drive into ESC input</strong> — input impedance/loading of the ESC signal pin is not discussed.</li>
+</ul>
+<hr>
+<h2>16. Precautions</h2>
+<ol>
+<li><strong>555 supply is +5 V only</strong> — row 8: "<strong>5V ONLY — never 12V!</strong>" Never wire Pin 8 to the battery.</li>
+<li><strong>Thick red wire is 12 V ONLY</strong> — row 25: "do NOT connect to 555." The +12 V rail is "isolated from 555 circuit."</li>
+<li><strong>Shared ground is mandatory</strong> — row 24: "MUST share ground with 555 or signal won't work"; use the single-point common ground of row 31.</li>
+<li><strong>Do NOT connect R2 or D1 to Pin 1</strong> — explicit note on row 1; they belong to Node A/Node B.</li>
+<li><strong>Observe diode polarity</strong> — cathode = striped end to Node B; anode = non-striped to Node A (rows 14–15).</li>
+<li><strong>Observe capacitor polarity</strong> — C1 (+) to Node B, C2 (+) to Pin 5 only; negatives to the GND bus (rows 18–21).</li>
+<li><strong>Jumper R1 CW end to wiper</strong> — row 11: prevents an open circuit if the wiper lifts (throttle glitch protection).</li>
+<li><strong>High-current path discipline</strong> — battery and motor currents flow only through thick wires and the ESC; the thin servo wires carry signal + BEC 5 V only.</li>
+<li><strong>Motor phase swapping is safe</strong> — any two wires may be swapped to reverse rotation (row 27); order is otherwise irrelevant.</li>
+</ol>
+<hr>
+<h2>17. Enhancements, Advancements, and Future-Proofing</h2>
+<h3>17.1 Enhancements Directly Implied by the Source</h3>
+<ul>
+<li><strong>Add a schematic</strong> alongside the table (Flag F4) and the R/C derivations for ~1.04 ms / ~18.7 ms (Flag F5).</li>
+<li><strong>State the BEC's +5 V rating</strong> and confirm it covers the 555 + R1 chain (Flag F6).</li>
+<li><strong>Add a BOM with costs</strong> (Flag F7) and the 2.0 ms full-throttle calculation (Flag F8).</li>
+</ul>
+<h3>17.2 Advancements Represented in the Source</h3>
+<ul>
+<li><strong>Diode-steered dual timing paths</strong> — independent HIGH/LOW networks in one 555 (charge via R3/D1, discharge via R2), the mechanism that keeps 50 Hz stable across the throttle range.</li>
+<li><strong>BEC-powered logic</strong> — the ESC's own regulator runs the timer, eliminating a second logic supply.</li>
+<li><strong>Node-level verification methodology</strong> — five named nodes with expected voltages as a debug checklist.</li>
+<li><strong>Rheostat fail-safe wiring</strong> on the throttle pot.</li>
+</ul>
+<h3>17.3 Future-Proofing</h3>
+<ul>
+<li>The +12 V rail is explicitly isolated, so a higher-voltage battery/ESC class can change without touching the 555 domain (only the thick-wire section).</li>
+<li>The node names (A, B, +5V, GND, +12V) give a stable reference for any later additions (e.g., a direction switch on another 555 output, filtering on SIG).</li>
+<li>The 1.0–2.0 ms @ 50 Hz contract with the ESC is the standard servo format — compatible with RC receivers or a microcontroller PWM if the 555 is ever replaced.</li>
+</ul>
+<hr>
+<h2>18. Cost Analysis</h2>
+<p>The chat contains <strong>no pricing figures</strong> — it documents wiring only (555, 10 kΩ pot, 15 kΩ, 270 kΩ, 1N4148, 100 nF, 10 nF, ESC, 12 V battery, brushless motor). No costs are invented here (Flag F7).</p>
+<hr>
+<h2>19. User Questions and Doubts</h2>
+<h3>19.1 Asked in the Chat (verbatim)</h3>
+<p><strong>Q.</strong> "Esc" — title-only request; the answer delivers the complete master pin-out connection table, node verification checklist, and current-flow summary (Flag F1).</p>
+<h3>19.2 Questions This Guide Answers</h3>
+<p><strong>Q1. What does each 555 pin connect to?</strong>
+<strong>A.</strong> See the 8-row quick reference (§12) and full table rows 1–8 — e.g., Pin 3 → ESC white/orange; Pin 7 → R2/D1 anode/R3 (Node A); Pins 2+6 tied to C1 (+) (Node B).</p>
+<p><strong>Q2. Where does the 555 get its power?</strong>
+<strong>A.</strong> The ESC's BEC — thin red wire → +5 V rail → Pin 8, Pin 4, R1 Pin 1. Row 8: "5V ONLY — never 12V!"</p>
+<p><strong>Q3. Where does 12 V go?</strong>
+<strong>A.</strong> Thick red only, from the battery (+); thick black returns to battery (−) and the common GND bus. "Do NOT connect to 555."</p>
+<p><strong>Q4. What generates the throttle pulse?</strong>
+<strong>A.</strong> Charge: <code>+5V → R1 (wiper) → R3 → D1 (forward) → C1 (+) → GND</code> during the 1–2 ms HIGH; discharge: <code>C1 (+) → R2 → Pin 7</code> during ~18.7 ms LOW; D1 isolates the paths so R2 fixes the frame (50 Hz) while R1+R3 shape the pulse.</p>
+<p><strong>Q5. What are the five verification nodes?</strong>
+<strong>A.</strong> +5V rail (5 V), Node A (0–5 V switching), Node B (0–5 V ramp), GND bus (0 V), +12V rail (12 V, isolated from the 555) — §7.</p>
+<p><strong>Q6. Why is R1's third pin jumpered?</strong>
+<strong>A.</strong> CW end tied to the wiper converts the pot to a rheostat and prevents an open circuit if the wiper lifts (row 11).</p>
+<p><strong>Q7. Which wire carries the signal?</strong>
+<strong>A.</strong> ESC thin white/orange ← 555 Pin 3 (50 Hz, 1.0–2.0 ms active-HIGH); the black/brown thin wire must share ground with the 555 (row 24).</p>
+<p><strong>Q8. How do I reverse the motor?</strong>
+<strong>A.</strong> Swap any two of the three motor phase wires (row 27).</p>
+<hr>
+<h2>20. Open Items, Placeholders, and Contradictions (flags)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Format</td>
+<td>Title-only request</td>
+<td>The chat title is just "Esc"; the answer's content (pin-out tables) defines the report.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Paste artifact</td>
+<td>Fused table header + row numbers</td>
+<td>Header arrived as "…Notes / Purpose1555 Timer IC…" and rows merged ("…never 12V!9R1"); reconstructed into 34 clean rows, contents unchanged.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Paste artifact</td>
+<td>Truncated bold markers</td>
+<td>Bold spans cut across row boundaries (e.g., row 8's "<strong>5V ONLY — never 12V!</strong>"); bold re-applied within rows.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Missing content</td>
+<td>No schematic diagram</td>
+<td>Only tabular/netlist connections; no drawn circuit in the chat.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Missing content</td>
+<td>No R/C derivations</td>
+<td>~1.04 ms (R3) and ~18.7 ms (R2 → 50 Hz) are stated as outcomes; the formulas/numbers behind them are absent.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Missing spec</td>
+<td>BEC power budget</td>
+<td>ESC internal BEC supplies the +5 V rail; its current rating vs the 555 load is not given.</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Scope note</td>
+<td>No cost data</td>
+<td>No BOM prices appear in the chat; §18 records this rather than inventing figures.</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Missing derivation</td>
+<td>2.0 ms upper bound</td>
+<td>The 1.0–2.0 ms range is specified; how R1 full-scale reaches 2.0 ms is not calculated.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Note</td>
+<td>C1 polarity guidance</td>
+<td>C1 (100 nF) is given polarized leg guidance ("Longer leg / marked"); dielectric/tolerance unspecified — preserved as stated.</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Note</td>
+<td>555 type unspecified</td>
+<td>The IC is called "555 Timer IC" (bipolar/neither CMOS variant named); speed/power implications not discussed.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>21. Refinement Summary</h2>
+<h3>21.1 Structural changes made</h3>
+<ul>
+<li>Reordered the single-answer chat into a publication-grade report: Abstract → Aim/Objectives → Verbatim Title → Must/Must-Not → System Overview → reconstructed 34-row master table → node checklist → current-flow → component list → theory → timing parameters → 555 quick reference → Features → Advantages → Disadvantages → Precautions → Enhancements/Future-Proofing → Cost note → Q&amp;A → Flags → this summary.</li>
+<li><strong>De-fused the paste's table</strong> (F2): the header text and embedded row numbers ("…Purpose1…", "…12V!9R1") were split back into a proper six-column, 34-row table with no content changes; truncated bold (F3) re-scoped per row.</li>
+<li>Kept the node checklist and current-flow blocks verbatim (including the parenthetical diode note).</li>
+<li>Added labeled sections the source implied: Requirements, System Overview, Component List, Theory, Timing Parameters, 555 Quick Reference, Precautions, Q&amp;A, Flags — all grounded in the pasted chat.</li>
+</ul>
+<h3>21.2 Redundancies consolidated</h3>
+<ul>
+<li>The GND bus membership appears in rows 1, 19, 21, 24, 26, 31 and the node table — the §7 checklist is authoritative; rows cross-reference it.</li>
+<li>The +5 V rail membership (ESC thin red, Pin 8, Pin 4, R1 Pin 1) appears in rows 4, 8, 9, 23 — collected once in §7.</li>
+<li>Timing figures (1.0–2.0 ms, ~1.04 ms, ~18.7 ms, 50 Hz, ⅓/⅔ VCC) appear in the table, theory, and parameters — centralized in §11 with cross-references.</li>
+<li>The diode's dual role is described in rows 14–15, the current-flow note, and §10 — explained once in §10, referenced elsewhere.</li>
+<li>555 pin data is given in rows 1–8 and again as the quick reference (§12) — the quick reference is a compact projection of the same rows.</li>
+</ul>
+<h3>21.3 Ambiguities, contradictions, and incomplete placeholders found in the source</h3>
+<ul>
+<li><strong>F1</strong> — title-only "Esc" request.</li>
+<li><strong>F2</strong> — table header fused with row numbers by the paste.</li>
+<li><strong>F3</strong> — bold markers truncated across rows.</li>
+<li><strong>F4</strong> — no schematic graphic.</li>
+<li><strong>F5</strong> — no derivations for the stated timing outcomes.</li>
+<li><strong>F6</strong> — BEC +5 V current capability unstated.</li>
+<li><strong>F7</strong> — no BOM/cost data.</li>
+<li><strong>F8</strong> — 2.0 ms upper bound not derived.</li>
+<li><strong>F9</strong> — C1 dielectric/tolerance unspecified despite polarity guidance.</li>
+<li><strong>F10</strong> — 555 variant (bipolar vs CMOS) unspecified.</li>
+</ul>
+<p><em>End of report.</em></p>
+</body>
+</html>
