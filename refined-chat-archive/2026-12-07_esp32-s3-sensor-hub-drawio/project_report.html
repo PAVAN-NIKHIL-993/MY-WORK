@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32-S3 Sensor Hub — Draw.IO Diagram Package — Project Report</title>
+<style>
+@font-face { font-family: 'DejaVu'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans.ttf'); }
+@font-face { font-family: 'DejaVu'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans-Bold.ttf'); }
+@font-face { font-family: 'DejaVuMono'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono.ttf'); }
+@font-face { font-family: 'DejaVuMono'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono-Bold.ttf'); }
+
+@page { size: A4; margin: 1.4cm 1.3cm 1.5cm 1.3cm; }
+
+body {
+  font-family: 'DejaVu', 'Segoe UI', Arial, sans-serif;
+  font-size: 9.5pt; line-height: 1.45; color: #1c1c1c;
+  max-width: 19cm; margin: 0 auto; padding: 18px;
+}
+h1 { font-size: 19pt; color: #123a6b; line-height: 1.25; margin: 0 0 8px 0;
+     border-bottom: 2.5px solid #123a6b; padding-bottom: 8px; }
+h2 { font-size: 13.5pt; color: #14508f; margin: 20px 0 8px 0;
+     border-bottom: 1px solid #c5d6ea; padding-bottom: 4px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1c5e9e; margin: 14px 0 6px 0; page-break-after: avoid; }
+p  { margin: 5px 0; text-align: justify; }
+ul, ol { margin: 5px 0 8px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+strong { color: #0f2f57; }
+code { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 8.5pt;
+       background: #eef1f5; padding: 0 2px; }
+pre { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 7.6pt;
+      background: #f4f6f8; border: 0.7px solid #d4dbe4; border-left: 3px solid #14508f;
+      padding: 7px 8px; white-space: pre-wrap; word-wrap: break-word;
+      page-break-inside: avoid; line-height: 1.3; }
+pre code { background: none; padding: 0; font-size: 7.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px 0;
+        font-size: 8.3pt; page-break-inside: avoid; }
+th { background: #dce7f4; color: #0f2f57; border: 0.7px solid #8fa8c4;
+     padding: 4px 6px; text-align: left; }
+td { border: 0.7px solid #aebfd4; padding: 3.6px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f9fc; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6;
+             border-left: 3px solid #e0a800; color: #4a3c10; }
+hr { border: none; border-top: 1px solid #ccd6e2; margin: 16px 0; }
+a { color: #14508f; }
+</style>
+</head>
+<body>
+<h1>ESP32-S3 Sensor Hub — Draw.IO Diagram Package — Project Report</h1>
+<p><strong>Document type:</strong> Publication-grade technical report refined from a complete chat
+<strong>Domain:</strong> ESP32-S3 · sensor hub wiring · draw.io/diagrams.net · system flowchart · data-flow architecture
+<strong>Source:</strong> User-pasted chat — "a" (responder: Max)
+<strong>Refined:</strong> 2026-12-07</p>
+<hr>
+<h2>1. Abstract</h2>
+<p>This report presents the <strong>complete draw.io XML file for the ESP32-S3 Sensor Hub</strong>, delivered as the ready-to-open artifact <code>esp32_sensor_hub.drawio</code> and refined into a publication-grade reference. The package contains <strong>three diagram tabs</strong>: (1) a <strong>Wiring Diagram</strong> — ESP32-S3 DevKit with labeled pins, six sensors/actuators on color-coded buses (I²C: AHT10 0x38, MPU6050 0x68, BMP280 0x76; GPIO: HC-SR04 TRIG/ECHO, IR; SPI: RC522 on GPIO10–14; LED + 220 Ω on GPIO2; relay on GPIO4), a 12 V/1 A → relay → load power path, Wi-Fi router → browser flow, and a legend carrying the critical warning <strong>"All GND common. HC-SR04 ECHO needs voltage divider (1kΩ+2kΩ) to 3.3V!"</strong>; (2) a <strong>System Flowchart</strong> — boot sequence (Serial 115200 → GPIO → I²C SDA=8/SCL=9 + SPI SCK=12/MOSI=11/MISO=13 → sensors → Wi-Fi STA-yes / AP-192.168.4.1-fallback → web server port 80 with routes / /data /relay /led) and a MAIN LOOP with a 500 ms sensor timer and HTTP branches; (3) a <strong>Data Flow Architecture</strong> — four layers (Physical → ESP32-S3 Processing → Network 2.4 GHz HTTP/TCP-IP → Presentation) with the named driver libraries, RAM globals, and PC/Mobile/Tablet clients. The full XML is preserved verbatim in §21 (with the seven emoji glyphs mapped to ASCII tags — the untouched original ships as <code>esp32_sensor_hub.drawio</code>); ten flags record every gap (F1–F10), including the undrawn ECHO divider, partially drawn power rails, and absent firmware.</p>
+<hr>
+<h2>2. Aim and Objectives</h2>
+<h3>2.1 Aim</h3>
+<p>To deliver — and fully document — a complete, openable <strong>draw.io diagram package</strong> for an ESP32-S3 sensor hub covering wiring, runtime flow, and data-flow architecture, such that the file can be opened in diagrams.net, edited, and exported without any further information.</p>
+<h3>2.2 Objectives</h3>
+<ol>
+<li>Preserve the complete <code>mxfile</code> XML (three <code>&lt;diagram&gt;</code> tabs) exactly as delivered.</li>
+<li>Document every pin, bus, peripheral, edge, flowchart node, and layer component in readable tables.</li>
+<li>Capture the usage instructions (save/open steps), the three open options, and the export note.</li>
+<li>Record warnings, omissions, and placeholders as explicit flags.</li>
+</ol>
+<hr>
+<h2>3. Originating User Question (verbatim)</h2>
+<p><strong>Chat title:</strong> "a"</p>
+<p>The chat is a single technical answer (responder: <strong>Max</strong>) with no separate question text beyond the title (Flag F1). Its opening line (verbatim): <strong>"Draw.io File for ESP32-S3 Sensor Hub"</strong>, followed by: "Below is the complete draw.io XML file. Save it as esp32_sensor_hub.drawio and open it at https://app.diagrams.net (or File → Open in draw.io desktop)."</p>
+<hr>
+<h2>4. Requirement Statement — Must / Must Not</h2>
+<h3>4.1 Must</h3>
+<ul>
+<li>Deliver the <strong>complete draw.io XML</strong> for the ESP32-S3 sensor hub as file <code>esp32_sensor_hub.drawio</code>.</li>
+<li>Include <strong>three tabs</strong>: Wiring Diagram, System Flowchart, Data Flow Architecture.</li>
+<li>Show <strong>pin-by-pin connections</strong> with all GPIO labels and color-coded buses.</li>
+<li>Document the boot sequence, STA vs AP decision, 500 ms main-loop timer, and HTTP request branches.</li>
+<li>Show the 4-layer data flow (Physical → ESP32 → Network → Presentation) with named drivers, web-server routes, and multiple client devices.</li>
+<li>Carry the legend <strong>warnings</strong> (common GND; HC-SR04 ECHO voltage divider 1kΩ+2kΩ → 3.3 V).</li>
+</ul>
+<h3>4.2 Must Not</h3>
+<ul>
+<li>Must not omit the safety note about the ECHO divider (it is part of the delivered content).</li>
+<li>This report must not invent firmware, component values, or power paths that the chat does not contain (flags record what is absent).</li>
+</ul>
+<hr>
+<h2>5. Deliverable Overview — esp32_sensor_hub.drawio</h2>
+<h3>5.1 What the chat provides</h3>
+<ul>
+<li>The heading <strong>"esp32_sensor_hub.drawio"</strong> with the full <strong>XML</strong> of an <code>mxfile</code> document (delivery label "XML").</li>
+<li>Usage instructions, the three-tab description ("What's Included"), and three open options ("How to Open").</li>
+</ul>
+<h3>5.2 How to Use (verbatim steps, numbered)</h3>
+<ol>
+<li>Copy the entire XML below</li>
+<li>Create a new file named esp32_sensor_hub.drawio</li>
+<li>Paste the XML content</li>
+<li>Open in draw.io / diagrams.net</li>
+</ol>
+<h3>5.3 File metadata (root <code>mxfile</code> attributes, verbatim)</h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>host</td>
+<td><code>app.diagrams.net</code></td>
+</tr>
+<tr>
+<td>modified</td>
+<td><code>2024-01-15T10:00:00.000Z</code></td>
+</tr>
+<tr>
+<td>agent</td>
+<td><code>Mozilla/5.0</code></td>
+</tr>
+<tr>
+<td>version</td>
+<td><code>24.0.0</code></td>
+</tr>
+<tr>
+<td>etag</td>
+<td><code>esp32hub</code></td>
+</tr>
+</tbody>
+</table>
+<h3>5.4 Tab inventory</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th><code>&lt;diagram&gt;</code> name</th>
+<th>id</th>
+<th>Page size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Wiring Diagram</td>
+<td><code>wiring</code></td>
+<td>1600 × 1200</td>
+</tr>
+<tr>
+<td>2</td>
+<td>System Flowchart</td>
+<td><code>flowchart</code></td>
+<td>1400 × 1200</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Data Flow Architecture</td>
+<td><code>dataflow</code></td>
+<td>1400 × 900</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>6. Diagram 1 — Wiring Diagram (id: wiring)</h2>
+<h3>6.1 ESP32-S3 DevKit block and pins</h3>
+<p>Central block <code>esp32</code> — "ESP32-S3 DevKit" (fill #1976D2, 240 × 380). Left-side pins (40 × 20 unless noted):</p>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Label</th>
+<th>Fill</th>
+<th>y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p_3v3</td>
+<td>3V3</td>
+<td>#FF5252 (red)</td>
+<td>470</td>
+</tr>
+<tr>
+<td>p_gnd</td>
+<td>GND</td>
+<td>#212121 (black)</td>
+<td>500</td>
+</tr>
+<tr>
+<td>p_5v</td>
+<td>5V</td>
+<td>#FF9800 (orange)</td>
+<td>530</td>
+</tr>
+<tr>
+<td>p_g2</td>
+<td>GPIO2</td>
+<td>#4CAF50 (green)</td>
+<td>570</td>
+</tr>
+<tr>
+<td>p_g4</td>
+<td>GPIO4</td>
+<td>#4CAF50</td>
+<td>600</td>
+</tr>
+<tr>
+<td>p_g5</td>
+<td>GPIO5</td>
+<td>#4CAF50</td>
+<td>630</td>
+</tr>
+<tr>
+<td>p_g6</td>
+<td>GPIO6</td>
+<td>#4CAF50</td>
+<td>660</td>
+</tr>
+<tr>
+<td>p_g7</td>
+<td>GPIO7</td>
+<td>#4CAF50</td>
+<td>690</td>
+</tr>
+<tr>
+<td>p_g8</td>
+<td>GPIO8 (SDA)</td>
+<td>#00BCD4 (cyan, 60 wide)</td>
+<td>720</td>
+</tr>
+<tr>
+<td>p_g9</td>
+<td>GPIO9 (SCL)</td>
+<td>#00BCD4 (60 wide)</td>
+<td>750</td>
+</tr>
+</tbody>
+</table>
+<p>Right-side pins:</p>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Label</th>
+<th>Fill</th>
+<th>y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p_g10</td>
+<td>GPIO10 (SS)</td>
+<td>#E91E63 (pink, 70 wide)</td>
+<td>470</td>
+</tr>
+<tr>
+<td>p_g11</td>
+<td>GPIO11 (MOSI)</td>
+<td>#E91E63 (80 wide)</td>
+<td>500</td>
+</tr>
+<tr>
+<td>p_g12</td>
+<td>GPIO12 (SCK)</td>
+<td>#E91E63 (80 wide)</td>
+<td>530</td>
+</tr>
+<tr>
+<td>p_g13</td>
+<td>GPIO13 (MISO)</td>
+<td>#E91E63 (80 wide)</td>
+<td>560</td>
+</tr>
+<tr>
+<td>p_g14</td>
+<td>GPIO14 (RST)</td>
+<td>#E91E63 (80 wide)</td>
+<td>590</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 Peripheral blocks</h3>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Value (label)</th>
+<th>Fill / stroke</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>aht10</td>
+<td>AHT10 — Temp + Humidity (I²C: 0x38)</td>
+<td>#B3E5FC / #0277BD</td>
+<td>I²C sensor</td>
+</tr>
+<tr>
+<td>mpu6050</td>
+<td>MPU6050 — Accel + Gyro (I²C: 0x68)</td>
+<td>#B3E5FC / #0277BD</td>
+<td>I²C sensor</td>
+</tr>
+<tr>
+<td>bmp280</td>
+<td>BMP280 — Pressure + Altitude (I²C: 0x76)</td>
+<td>#B3E5FC / #0277BD</td>
+<td>I²C sensor</td>
+</tr>
+<tr>
+<td>ultrasonic</td>
+<td>HC-SR04 — Ultrasonic Sensor — TRIG | ECHO</td>
+<td>#FFF9C4 / #F57F17</td>
+<td>GPIO sensor</td>
+</tr>
+<tr>
+<td>ir_sensor</td>
+<td>IR Sensor — Obstacle Detection (Digital OUT)</td>
+<td>#FFF9C4 / #F57F17</td>
+<td>GPIO sensor</td>
+</tr>
+<tr>
+<td>led</td>
+<td>LED + 220Ω — (Output Indicator)</td>
+<td>#C8E6C9 / #2E7D32</td>
+<td>Actuator</td>
+</tr>
+<tr>
+<td>rfid</td>
+<td>RC522 RFID — Card Reader (SPI)</td>
+<td>#F8BBD0 / #C2185B</td>
+<td>SPI peripheral</td>
+</tr>
+<tr>
+<td>relay</td>
+<td>Relay Module — (5V, Controls 12V load)</td>
+<td>#C8E6C9 / #2E7D32</td>
+<td>Actuator</td>
+</tr>
+<tr>
+<td>power12v</td>
+<td>12V / 1A — Power Supply</td>
+<td>#FFCCBC / #BF360C</td>
+<td>Power</td>
+</tr>
+<tr>
+<td>load</td>
+<td>Load — (Fan/Motor/Bulb)</td>
+<td>#FFE0B2 / #E65100</td>
+<td>Load</td>
+</tr>
+<tr>
+<td>bboard</td>
+<td>[bolt] Breadboard — (Common Rails: 3.3V &amp; GND)</td>
+<td>#FFECB3 / #FF6F00, dashed</td>
+<td>Note</td>
+</tr>
+<tr>
+<td>wifi</td>
+<td>[wifi] Wi-Fi — Router (ellipse)</td>
+<td>#B39DDB / #4527A0</td>
+<td>Network</td>
+</tr>
+<tr>
+<td>browser</td>
+<td>[pc] Web Browser — http://ESP32_IP (Dashboard)</td>
+<td>#D1C4E9 / #4527A0</td>
+<td>Client</td>
+</tr>
+</tbody>
+</table>
+<h3>6.3 Connection edges (e1–e20, verbatim wiring)</h3>
+<table>
+<thead>
+<tr>
+<th>Edge</th>
+<th>Label</th>
+<th>From → To</th>
+<th>Stroke</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e1</td>
+<td>—</td>
+<td>aht10 → p_g8 (SDA)</td>
+<td>#0288D1, 2 px, no arrow</td>
+</tr>
+<tr>
+<td>e2</td>
+<td>—</td>
+<td>aht10 → p_g9 (SCL)</td>
+<td>#0288D1</td>
+</tr>
+<tr>
+<td>e3</td>
+<td>—</td>
+<td>mpu6050 → p_g8</td>
+<td>#0288D1</td>
+</tr>
+<tr>
+<td>e4</td>
+<td>—</td>
+<td>mpu6050 → p_g9</td>
+<td>#0288D1</td>
+</tr>
+<tr>
+<td>e5</td>
+<td>—</td>
+<td>bmp280 → p_g8</td>
+<td>#0288D1</td>
+</tr>
+<tr>
+<td>e6</td>
+<td>—</td>
+<td>bmp280 → p_g9</td>
+<td>#0288D1</td>
+</tr>
+<tr>
+<td>e7</td>
+<td>TRIG</td>
+<td>ultrasonic → p_g5</td>
+<td>#F57F17</td>
+</tr>
+<tr>
+<td>e8</td>
+<td>ECHO</td>
+<td>ultrasonic → p_g6</td>
+<td>#F57F17</td>
+</tr>
+<tr>
+<td>e9</td>
+<td>—</td>
+<td>ir_sensor → p_g7</td>
+<td>#F57F17</td>
+</tr>
+<tr>
+<td>e10</td>
+<td>—</td>
+<td>led → p_g2</td>
+<td>#2E7D32</td>
+</tr>
+<tr>
+<td>e11</td>
+<td>—</td>
+<td>relay → p_g4</td>
+<td>#2E7D32</td>
+</tr>
+<tr>
+<td>e12</td>
+<td>SS</td>
+<td>rfid → p_g10</td>
+<td>#C2185B</td>
+</tr>
+<tr>
+<td>e13</td>
+<td>MOSI</td>
+<td>rfid → p_g11</td>
+<td>#C2185B</td>
+</tr>
+<tr>
+<td>e14</td>
+<td>SCK</td>
+<td>rfid → p_g12</td>
+<td>#C2185B</td>
+</tr>
+<tr>
+<td>e15</td>
+<td>MISO</td>
+<td>rfid → p_g13</td>
+<td>#C2185B</td>
+</tr>
+<tr>
+<td>e16</td>
+<td>RST</td>
+<td>rfid → p_g14</td>
+<td>#C2185B</td>
+</tr>
+<tr>
+<td>e17</td>
+<td>12V</td>
+<td>power12v → relay</td>
+<td>#BF360C, 3 px, classic arrow</td>
+</tr>
+<tr>
+<td>e18</td>
+<td>—</td>
+<td>relay → load</td>
+<td>#E65100, 3 px, classic arrow</td>
+</tr>
+<tr>
+<td>e19</td>
+<td>Wi-Fi (dashed)</td>
+<td>esp32 → wifi</td>
+<td>#4527A0, classic arrow</td>
+</tr>
+<tr>
+<td>e20</td>
+<td>HTTP (dashed)</td>
+<td>wifi → browser</td>
+<td>#4527A0, classic arrow</td>
+</tr>
+</tbody>
+</table>
+<h3>6.4 Legend (cells lg1–lg6, verbatim values)</h3>
+<table>
+<thead>
+<tr>
+<th>Cell</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>legend_title</td>
+<td>LEGEND</td>
+</tr>
+<tr>
+<td>lg1</td>
+<td>I²C Bus (Blue) — fill #B3E5FC</td>
+</tr>
+<tr>
+<td>lg2</td>
+<td>SPI Bus (Pink) — fill #F8BBD0</td>
+</tr>
+<tr>
+<td>lg3</td>
+<td>Digital GPIO (Yellow) — fill #FFF9C4</td>
+</tr>
+<tr>
+<td>lg4</td>
+<td>Output/Actuator (Green) — fill #C8E6C9</td>
+</tr>
+<tr>
+<td>lg5</td>
+<td>Power (Red/Orange) — fill #FFCCBC</td>
+</tr>
+<tr>
+<td>lg6</td>
+<td>"⚠ Note: All GND common. HC-SR04 ECHO needs voltage divider (1kΩ+2kΩ) to 3.3V!" (text, font #D84315)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>7. Diagram 2 — System Flowchart (id: flowchart)</h2>
+<h3>7.1 Node inventory (verbatim values)</h3>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Value</th>
+<th>Shape / fill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>START / Power ON</td>
+<td>ellipse, #4CAF50</td>
+</tr>
+<tr>
+<td>init_serial</td>
+<td>Initialize Serial (115200)</td>
+<td>rounded, #BBDEFB</td>
+</tr>
+<tr>
+<td>init_pins</td>
+<td>Configure GPIO Pins (Input/Output modes)</td>
+<td>rounded, #BBDEFB</td>
+</tr>
+<tr>
+<td>init_i2c</td>
+<td>Init I²C Bus (SDA=8, SCL=9)</td>
+<td>rounded, #B3E5FC</td>
+</tr>
+<tr>
+<td>init_spi</td>
+<td>Init SPI Bus (SCK=12, MOSI=11, MISO=13)</td>
+<td>rounded, #F8BBD0</td>
+</tr>
+<tr>
+<td>init_sensors</td>
+<td>Initialize Sensors: • AHT10 • MPU6050 • BMP280 • RC522</td>
+<td>rounded, #C8E6C9</td>
+</tr>
+<tr>
+<td>wifi_check</td>
+<td>Connect to WiFi?</td>
+<td>rhombus, #FFE082</td>
+</tr>
+<tr>
+<td>sta</td>
+<td>Station Mode — Get IP from Router</td>
+<td>rounded, #B39DDB</td>
+</tr>
+<tr>
+<td>ap</td>
+<td>Access Point Mode — IP: 192.168.4.1</td>
+<td>rounded, #EF9A9A</td>
+</tr>
+<tr>
+<td>webserver</td>
+<td>Start Web Server (Port 80) — Register Routes: / /data /relay /led</td>
+<td>rounded, #CE93D8</td>
+</tr>
+<tr>
+<td>loop_start</td>
+<td>MAIN LOOP</td>
+<td>ellipse, #FF7043</td>
+</tr>
+<tr>
+<td>handle_client</td>
+<td>server.handleClient() (Serve HTTP requests)</td>
+<td>rounded, #FFCCBC</td>
+</tr>
+<tr>
+<td>timer</td>
+<td>500ms Elapsed?</td>
+<td>rhombus, #FFE082</td>
+</tr>
+<tr>
+<td>read_sensors</td>
+<td>Read All Sensors: • AHT10 → Temp/Humidity • MPU6050 → Accel/Gyro • BMP280 → Pressure/Alt • HC-SR04 → Distance • RC522 → RFID UID • IR → Digital state</td>
+<td>rounded, #DCEDC8</td>
+</tr>
+<tr>
+<td>update</td>
+<td>Update Global Variables</td>
+<td>rounded, #F0F4C3</td>
+</tr>
+<tr>
+<td>req</td>
+<td>Browser Requests?</td>
+<td>rhombus, #FFE082</td>
+</tr>
+<tr>
+<td>serve_html</td>
+<td>GET / → Serve Dashboard HTML</td>
+<td>rounded, #D1C4E9</td>
+</tr>
+<tr>
+<td>serve_json</td>
+<td>GET /data → Send JSON</td>
+<td>rounded, #D1C4E9</td>
+</tr>
+<tr>
+<td>serve_ctrl</td>
+<td>GET /relay or /led → Toggle Actuator</td>
+<td>rounded, #D1C4E9</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 Flow edges (a1–a22, verbatim)</h3>
+<table>
+<thead>
+<tr>
+<th>Edge</th>
+<th>Label</th>
+<th>From → To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a1</td>
+<td>—</td>
+<td>start → init_serial</td>
+</tr>
+<tr>
+<td>a2</td>
+<td>—</td>
+<td>init_serial → init_pins</td>
+</tr>
+<tr>
+<td>a3</td>
+<td>—</td>
+<td>init_pins → init_i2c</td>
+</tr>
+<tr>
+<td>a4</td>
+<td>—</td>
+<td>init_pins → init_spi</td>
+</tr>
+<tr>
+<td>a5</td>
+<td>—</td>
+<td>init_i2c → init_sensors</td>
+</tr>
+<tr>
+<td>a6</td>
+<td>—</td>
+<td>init_spi → init_sensors</td>
+</tr>
+<tr>
+<td>a7</td>
+<td>—</td>
+<td>init_sensors → wifi_check</td>
+</tr>
+<tr>
+<td>a8</td>
+<td>YES</td>
+<td>wifi_check → sta</td>
+</tr>
+<tr>
+<td>a9</td>
+<td>NO / FAIL</td>
+<td>wifi_check → ap</td>
+</tr>
+<tr>
+<td>a10</td>
+<td>—</td>
+<td>sta → webserver</td>
+</tr>
+<tr>
+<td>a11</td>
+<td>—</td>
+<td>ap → webserver</td>
+</tr>
+<tr>
+<td>a12</td>
+<td>—</td>
+<td>webserver → loop_start</td>
+</tr>
+<tr>
+<td>a13</td>
+<td>—</td>
+<td>loop_start → handle_client</td>
+</tr>
+<tr>
+<td>a14</td>
+<td>—</td>
+<td>loop_start → timer</td>
+</tr>
+<tr>
+<td>a15</td>
+<td>YES</td>
+<td>timer → read_sensors</td>
+</tr>
+<tr>
+<td>a16</td>
+<td>—</td>
+<td>read_sensors → update</td>
+</tr>
+<tr>
+<td>a17</td>
+<td>LOOP BACK (dashed)</td>
+<td>update → loop_start</td>
+</tr>
+<tr>
+<td>a18</td>
+<td>NO</td>
+<td>timer → req</td>
+</tr>
+<tr>
+<td>a19</td>
+<td>—</td>
+<td>handle_client → req</td>
+</tr>
+<tr>
+<td>a20</td>
+<td>—</td>
+<td>req → serve_html</td>
+</tr>
+<tr>
+<td>a21</td>
+<td>—</td>
+<td>req → serve_json</td>
+</tr>
+<tr>
+<td>a22</td>
+<td>—</td>
+<td>req → serve_ctrl</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>8. Diagram 3 — Data Flow Architecture (id: dataflow)</h2>
+<p>Title cell <code>dt</code>: "Data Flow Architecture - Sensors → ESP32 → Web Dashboard".</p>
+<h3>8.1 Layer 1 — Physical Layer (Sensors &amp; Actuators)</h3>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Value</th>
+<th>Fill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s1</td>
+<td>AHT10 (I²C)</td>
+<td>#B3E5FC</td>
+</tr>
+<tr>
+<td>s2</td>
+<td>MPU6050 (I²C)</td>
+<td>#B3E5FC</td>
+</tr>
+<tr>
+<td>s3</td>
+<td>BMP280 (I²C)</td>
+<td>#B3E5FC</td>
+</tr>
+<tr>
+<td>s4</td>
+<td>HC-SR04 (GPIO)</td>
+<td>#FFF9C4</td>
+</tr>
+<tr>
+<td>s5</td>
+<td>IR Sensor (GPIO)</td>
+<td>#FFF9C4</td>
+</tr>
+<tr>
+<td>s6</td>
+<td>RC522 (SPI)</td>
+<td>#F8BBD0</td>
+</tr>
+<tr>
+<td>a_led</td>
+<td>LED (GPIO)</td>
+<td>#C8E6C9</td>
+</tr>
+<tr>
+<td>a_relay</td>
+<td>Relay + 12V (GPIO)</td>
+<td>#C8E6C9</td>
+</tr>
+</tbody>
+</table>
+<h3>8.2 Layer 2 — ESP32-S3 Processing (block <code>esp_box</code>, fill #1976D2)</h3>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Value (verbatim bullet contents)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>drv1</td>
+<td>Sensor Drivers — • Adafruit_AHTX0 • Adafruit_MPU6050 • Adafruit_BMP280 • MFRC522</td>
+</tr>
+<tr>
+<td>drv2</td>
+<td>Data Processing — • Read every 500ms • Type conversion • Range validation • Store in globals</td>
+</tr>
+<tr>
+<td>drv3</td>
+<td>Web Server (Port 80) — • Route: / • Route: /data (JSON) • Route: /relay?state= • Route: /led?state=</td>
+</tr>
+<tr>
+<td>drv4</td>
+<td>WiFi Stack — • STA / AP mode • DHCP client • TCP/IP • HTTP handling</td>
+</tr>
+<tr>
+<td>ram</td>
+<td>RAM (Global State Variables): temp, humidity, pressure, distance, accel/gyro, RFID UID, relay/led state</td>
+</tr>
+</tbody>
+</table>
+<h3>8.3 Layer 3 — Network Layer</h3>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>net</td>
+<td>[wifi] Wi-Fi Network (2.4 GHz) — HTTP over TCP/IP (fill #B39DDB)</td>
+</tr>
+</tbody>
+</table>
+<h3>8.4 Layer 4 — Presentation Layer (Web Dashboard)</h3>
+<table>
+<thead>
+<tr>
+<th>Cell id</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>html</td>
+<td>HTML/CSS UI (Cards + Layout)</td>
+</tr>
+<tr>
+<td>js</td>
+<td>JavaScript — fetch('/data') every 1s</td>
+</tr>
+<tr>
+<td>dom</td>
+<td>DOM Update (Real-time values)</td>
+</tr>
+<tr>
+<td>ctrl</td>
+<td>Control Buttons (Relay / LED)</td>
+</tr>
+<tr>
+<td>pc</td>
+<td>[pc] PC / Laptop</td>
+</tr>
+<tr>
+<td>mob</td>
+<td>[mobile] Mobile</td>
+</tr>
+<tr>
+<td>tab</td>
+<td>[tablet] Tablet</td>
+</tr>
+</tbody>
+</table>
+<h3>8.5 Data-flow edges (df1–df13, verbatim)</h3>
+<table>
+<thead>
+<tr>
+<th>Edge</th>
+<th>Label</th>
+<th>From → To</th>
+<th>Stroke</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>df1</td>
+<td>Sensor Data</td>
+<td>s1 → esp_box</td>
+<td>#0277BD, 2 px</td>
+</tr>
+<tr>
+<td>df2</td>
+<td>—</td>
+<td>s2 → esp_box</td>
+<td>#0277BD</td>
+</tr>
+<tr>
+<td>df3</td>
+<td>—</td>
+<td>s3 → esp_box</td>
+<td>#0277BD</td>
+</tr>
+<tr>
+<td>df4</td>
+<td>—</td>
+<td>s4 → esp_box</td>
+<td>#F57F17</td>
+</tr>
+<tr>
+<td>df5</td>
+<td>—</td>
+<td>s5 → esp_box</td>
+<td>#F57F17</td>
+</tr>
+<tr>
+<td>df6</td>
+<td>—</td>
+<td>s6 → esp_box</td>
+<td>#C2185B</td>
+</tr>
+<tr>
+<td>df7</td>
+<td>Control</td>
+<td>esp_box → a_led</td>
+<td>#2E7D32</td>
+</tr>
+<tr>
+<td>df8</td>
+<td>—</td>
+<td>esp_box → a_relay</td>
+<td>#2E7D32</td>
+</tr>
+<tr>
+<td>df9</td>
+<td>—</td>
+<td>esp_box → net</td>
+<td>#4527A0, 3 px</td>
+</tr>
+<tr>
+<td>df10</td>
+<td>JSON Response</td>
+<td>net → html</td>
+<td>#4527A0, 3 px</td>
+</tr>
+<tr>
+<td>df11</td>
+<td>HTTP Request (dashed)</td>
+<td>pc → net</td>
+<td>#6A1B9A</td>
+</tr>
+<tr>
+<td>df12</td>
+<td>— (dashed)</td>
+<td>mob → net</td>
+<td>#6A1B9A</td>
+</tr>
+<tr>
+<td>df13</td>
+<td>— (dashed)</td>
+<td>tab → net</td>
+<td>#6A1B9A</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>9. Pin Configuration and Connection Map (consolidated)</h2>
+<h3>9.1 Master GPIO assignment table</h3>
+<table>
+<thead>
+<tr>
+<th>GPIO</th>
+<th>Function</th>
+<th>Peripheral</th>
+<th>Signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPIO2</td>
+<td>Output</td>
+<td>LED + 220 Ω</td>
+<td>e10</td>
+</tr>
+<tr>
+<td>GPIO4</td>
+<td>Output</td>
+<td>Relay Module (5 V, controls 12 V load)</td>
+<td>e11</td>
+</tr>
+<tr>
+<td>GPIO5</td>
+<td>Output</td>
+<td>HC-SR04</td>
+<td>TRIG (e7)</td>
+</tr>
+<tr>
+<td>GPIO6</td>
+<td>Input</td>
+<td>HC-SR04</td>
+<td>ECHO (e8) — divider required, see §16</td>
+</tr>
+<tr>
+<td>GPIO7</td>
+<td>Input</td>
+<td>IR Sensor</td>
+<td>Digital OUT (e9)</td>
+</tr>
+<tr>
+<td>GPIO8</td>
+<td>I²C SDA</td>
+<td>AHT10, MPU6050, BMP280 (shared bus)</td>
+<td>e1, e3, e5</td>
+</tr>
+<tr>
+<td>GPIO9</td>
+<td>I²C SCL</td>
+<td>AHT10, MPU6050, BMP280 (shared bus)</td>
+<td>e2, e4, e6</td>
+</tr>
+<tr>
+<td>GPIO10</td>
+<td>SPI SS</td>
+<td>RC522</td>
+<td>e12</td>
+</tr>
+<tr>
+<td>GPIO11</td>
+<td>SPI MOSI</td>
+<td>RC522</td>
+<td>e13</td>
+</tr>
+<tr>
+<td>GPIO12</td>
+<td>SPI SCK</td>
+<td>RC522</td>
+<td>e14</td>
+</tr>
+<tr>
+<td>GPIO13</td>
+<td>SPI MISO</td>
+<td>RC522</td>
+<td>e15</td>
+</tr>
+<tr>
+<td>GPIO14</td>
+<td>SPI RST</td>
+<td>RC522 (label "GPIO14 (RST)")</td>
+<td>e16</td>
+</tr>
+</tbody>
+</table>
+<h3>9.2 I²C addresses (from block labels)</h3>
+<table>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Address</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AHT10</td>
+<td>0x38</td>
+<td>Temp + Humidity</td>
+</tr>
+<tr>
+<td>MPU6050</td>
+<td>0x68</td>
+<td>Accel + Gyro</td>
+</tr>
+<tr>
+<td>BMP280</td>
+<td>0x76</td>
+<td>Pressure + Altitude</td>
+</tr>
+</tbody>
+</table>
+<h3>9.3 Power rails and timing parameters</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value (from source)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board pins</td>
+<td>3V3, GND, 5V</td>
+</tr>
+<tr>
+<td>Power supply block</td>
+<td>12 V / 1 A → relay → load (Fan/Motor/Bulb)</td>
+</tr>
+<tr>
+<td>Breadboard note</td>
+<td>Common Rails: 3.3V &amp; GND (dashed block)</td>
+</tr>
+<tr>
+<td>Serial baud</td>
+<td>115200</td>
+</tr>
+<tr>
+<td>Sensor read interval</td>
+<td>500 ms (flowchart timer + drv2)</td>
+</tr>
+<tr>
+<td>Browser polling</td>
+<td>JavaScript fetch('/data') every 1s</td>
+</tr>
+<tr>
+<td>Web server</td>
+<td>Port 80; routes /, /data, /relay, /led (/relay?state=, /led?state= in drv3)</td>
+</tr>
+<tr>
+<td>Wi-Fi band</td>
+<td>2.4 GHz (Layer 3)</td>
+</tr>
+<tr>
+<td>AP fallback IP</td>
+<td>192.168.4.1</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>10. Theory and Working Principle</h2>
+<ol>
+<li><strong>Three complementary views.</strong> The wiring tab defines <em>what is connected</em>; the flowchart tab defines <em>what runs and when</em>; the dataflow tab defines <em>how values move from sensor to browser</em>.</li>
+<li><strong>Bus separation.</strong> I²C (two shared lines, SDA/SCL on GPIO8/9) carries the three addressable sensors; SPI (five lines, GPIO10–14) carries the RC522; dedicated GPIO lines handle TRIG/ECHO, the IR digital output, the LED, and the relay control — matching the legend's color classes (I²C blue, SPI pink, GPIO yellow, actuator green, power red/orange).</li>
+<li><strong>Boot → serve → loop.</strong> Serial init → GPIO mode configuration → parallel I²C/SPI init → sensor init → Wi-Fi decision (STA gets an IP from the router; NO/FAIL falls back to AP at 192.168.4.1) → web server on port 80 registers routes → MAIN LOOP.</li>
+<li><strong>Dual-rate runtime.</strong> The loop services HTTP continuously (<code>server.handleClient()</code>), reads all sensors only when the 500 ms timer elapses (YES → read → update globals → LOOP BACK), and answers browser requests (GET / dashboard, GET /data JSON, GET /relay or /led actuator toggle) on the NO path.</li>
+<li><strong>Data path to the user.</strong> Sensors → drivers → processing (type conversion, range validation, globals) → HTTP/TCP-IP over 2.4 GHz Wi-Fi → HTML/CSS cards + JavaScript fetch every 1 s → DOM updates; control buttons travel back as /relay and /led requests (df11–df13 dashed HTTP requests, df10 JSON response).</li>
+</ol>
+<hr>
+<h2>11. Software Stack (as documented inside the diagrams)</h2>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Documented content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensor drivers</td>
+<td>Adafruit_AHTX0, Adafruit_MPU6050, Adafruit_BMP280, MFRC522</td>
+</tr>
+<tr>
+<td>Processing</td>
+<td>Read every 500ms; type conversion; range validation; store in globals</td>
+</tr>
+<tr>
+<td>Web server</td>
+<td>Port 80; routes <code>/</code>, <code>/data</code> (JSON), <code>/relay?state=</code>, <code>/led?state=</code></td>
+</tr>
+<tr>
+<td>Wi-Fi stack</td>
+<td>STA / AP mode; DHCP client; TCP/IP; HTTP handling</td>
+</tr>
+<tr>
+<td>Client side</td>
+<td>HTML/CSS UI (cards + layout); <code>fetch('/data')</code> every 1s; DOM update; control buttons (Relay / LED)</td>
+</tr>
+<tr>
+<td>RAM globals</td>
+<td>temp, humidity, pressure, distance, accel/gyro, RFID UID, relay/led state</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>12. How to Open the File (verbatim options)</h2>
+<h3>Option 1 — Online (easiest)</h3>
+<ol>
+<li>Go to https://app.diagrams.net</li>
+<li>Choose "Open Existing Diagram"</li>
+<li>Paste XML or upload saved .drawio file</li>
+</ol>
+<h3>Option 2 — Desktop</h3>
+<p>Download draw.io desktop from github.com/jgraph/drawio-desktop — File → Open → select esp32_sensor_hub.drawio</p>
+<h3>Option 3 — VS Code</h3>
+<p>Install "Draw.io Integration" extension — Save file as .drawio and open in VS Code</p>
+<p><strong>Export note (verbatim):</strong> "You can then export as PNG, PDF, SVG, or JPEG for reports/presentations!"</p>
+<hr>
+<h2>13. Features (What's Included — the 3 tabs)</h2>
+<h3>13.1 Wiring Diagram</h3>
+<ol>
+<li>Complete pin-by-pin connections</li>
+<li>ESP32-S3 with all GPIO labels</li>
+<li>Color-coded buses (I²C blue, SPI pink, GPIO yellow, Actuators green, Power red)</li>
+<li>12V supply → Relay → Load path</li>
+<li>WiFi to Browser flow</li>
+<li>Legend with warnings</li>
+</ol>
+<h3>13.2 System Flowchart</h3>
+<ol>
+<li>Boot sequence (Serial → GPIO → I²C/SPI → Sensors → WiFi)</li>
+<li>STA vs AP mode decision</li>
+<li>Main loop logic with 500ms timer</li>
+<li>HTTP request handling branches</li>
+</ol>
+<h3>13.3 Data Flow Architecture</h3>
+<ol>
+<li>4-layer architecture (Physical → ESP32 → Network → Presentation)</li>
+<li>Shows sensor drivers, processing, web server, WiFi stack</li>
+<li>Multiple client devices (PC/Mobile/Tablet)</li>
+<li>Request/response flow with JSON</li>
+</ol>
+<hr>
+<h2>14. Advantages</h2>
+<ul>
+<li><strong>Complete, ready-to-open package</strong> — one <code>mxfile</code> with three coordinated tabs; no reconstruction needed (How-to-Use is four steps).</li>
+<li><strong>Three views of one system</strong> — wiring (hardware), flowchart (runtime), dataflow (software architecture) cross-reference the same pins, rates, and routes.</li>
+<li><strong>Pin-exact wiring</strong> — every edge names its signal (TRIG, ECHO, SS, MOSI, SCK, MISO, RST, 12V, Wi-Fi, HTTP) and both endpoints.</li>
+<li><strong>Documented bus addressing</strong> — I²C addresses (0x38, 0x68, 0x76) printed on the sensor blocks; SPI mapping on the pins.</li>
+<li><strong>Color-coded legend</strong> — five bus/power classes plus an explicit safety note.</li>
+<li><strong>Dual-mode networking built in</strong> — STA with router IP, AP fallback at 192.168.4.1, so the hub stays reachable without infrastructure.</li>
+<li><strong>Named software stack</strong> — driver libraries, routes, RAM globals, and client polling interval are all inside the diagram (no guesswork).</li>
+<li><strong>Three open paths</strong> — diagrams.net online, desktop app, or VS Code extension; exports to PNG, PDF, SVG, JPEG.</li>
+<li><strong>Layered architecture makes extension clear</strong> — new sensors plug into Layer 1/2, new clients into Layer 4.</li>
+</ul>
+<hr>
+<h2>15. Disadvantages and Limitations</h2>
+<ul>
+<li><strong>No firmware included</strong> — the diagrams document drivers, routes, and timing, but the chat contains no Arduino/ESP-IDF sketch (Flag F4).</li>
+<li><strong>ECHO divider is warned, not drawn</strong> — the 1kΩ+2kΩ divider required by the HC-SR04 appears only as a legend note, not as a component (Flag F2).</li>
+<li><strong>Power distribution is partial</strong> — only the 12 V → relay → load path has explicit edges; 5 V (relay) and 3.3 V (sensors) sources and the ESP32's 5 V input are implied by the breadboard note (Flag F3).</li>
+<li><strong>Flowchart SPI box omits SS</strong> — SCK/MOSI/MISO listed, but GPIO10 (SS) is not (Flag F5).</li>
+<li><strong>Relay logic level unspecified</strong> — "(5V, Controls 12V load)" does not state whether GPIO4's 3.3 V drive is accepted (Flag F6).</li>
+<li><strong>No STA reconnect loop</strong> — the Wi-Fi decision is one-shot in the flowchart (Flag F9).</li>
+<li><strong>No BOM or costs</strong> — component list/prices absent (Flag F7).</li>
+<li><strong>Static drawing</strong> — no electrical-rule check, no net labels beyond edge values, no connector pinout for the DevKit itself.</li>
+</ul>
+<hr>
+<h2>16. Precautions</h2>
+<ol>
+<li><strong>HC-SR04 ECHO must be divided to 3.3 V</strong> — verbatim legend: "All GND common. HC-SR04 ECHO needs voltage divider (1kΩ+2kΩ) to 3.3V!" Implement the divider before wiring ECHO to GPIO6 (Flag F2).</li>
+<li><strong>All grounds must be common</strong> — the same legend note; the breadboard block restates "Common Rails: 3.3V &amp; GND".</li>
+<li><strong>Keep 12 V out of logic pins</strong> — the 12 V/1 A supply feeds the relay and load only (e17, e18); sensors and the ESP32 run on 3.3 V/5 V rails.</li>
+<li><strong>Relay drive level</strong> — verify the 5 V relay module accepts 3.3 V GPIO4 control before relying on e11 (Flag F6).</li>
+<li><strong>Respect the documented pin map</strong> — firmware must use SDA=8, SCL=9, TRIG=5, ECHO=6, IR=7, LED=2, relay=4, SPI 10/11/12/13, RST=14 to match the drawing and the init boxes.</li>
+<li><strong>LED series resistor</strong> — the diagram specifies LED + 220 Ω; do not drive the LED bare from GPIO2.</li>
+<li><strong>Wi-Fi band</strong> — ESP32-S3 is 2.4 GHz (Layer 3); do not expect 5 GHz association.</li>
+</ol>
+<hr>
+<h2>17. Enhancements, Advancements, and Future-Proofing</h2>
+<h3>17.1 Enhancements Directly Implied by the Source</h3>
+<ul>
+<li><strong>Draw the missing pieces</strong> the flags identify: ECHO divider component, 5 V/3.3 V power entry, SS in the flowchart's SPI box, STA retry loop, relay logic-level note (Flags F2–F6, F9).</li>
+<li><strong>Add a firmware tab</strong> — the diagrams already name the four driver libraries and four routes; a sketch tab would complete the package (Flag F4).</li>
+<li><strong>Add a BOM tab</strong> with part numbers and prices (Flag F7).</li>
+</ul>
+<h3>17.2 Advancements Represented in the Source</h3>
+<ul>
+<li><strong>Dual-mode self-recovery networking</strong> — STA for normal operation, AP fallback (192.168.4.1) keeps the dashboard reachable when the router is absent.</li>
+<li><strong>Layered data-flow design</strong> — sensor → processing → network → presentation separation lets any layer evolve independently (e.g., new clients are just Layer 4 boxes).</li>
+<li><strong>Rate-decoupled loop</strong> — continuous HTTP servicing with a 500 ms sensor cadence and 1 s client polling balances responsiveness and load.</li>
+</ul>
+<h3>17.3 Future-Proofing</h3>
+<ul>
+<li>The GPIO map (§9) is the single source of truth for firmware changes; keeping init boxes (SDA=8/SCL=9, SCK=12/MOSI=11/MISO=13) in sync with it prevents drift (Flag F5 notes one existing drift).</li>
+<li>The four route slots (<code>/</code>, <code>/data</code>, <code>/relay?state=</code>, <code>/led?state=</code>) are the extension points for new actuators or endpoints.</li>
+<li>Layer 4's fetch-based polling can be upgraded (WebSocket/SSE) without touching Layers 1–2.</li>
+<li>The file opens in three environments (web, desktop, VS Code) and exports to four formats — it remains editable and archivable without vendor lock-in.</li>
+</ul>
+<hr>
+<h2>18. Cost Analysis</h2>
+<p>The chat contains <strong>no pricing figures</strong> — it delivers a diagram file only (no BOM, no module costs). No costs are invented here (Flag F7).</p>
+<hr>
+<h2>19. User Questions and Doubts</h2>
+<h3>19.1 Asked in the Chat (verbatim)</h3>
+<p><strong>Q.</strong> "a" — title-only request; the answer delivers the complete draw.io XML for the ESP32-S3 Sensor Hub with usage instructions, three-tab description, and open/export options (Flag F1).</p>
+<h3>19.2 Questions This Guide Answers</h3>
+<p><strong>Q1. What exactly did the chat deliver?</strong>
+<strong>A.</strong> The complete <code>mxfile</code> XML for <code>esp32_sensor_hub.drawio</code> — three tabs (Wiring Diagram, System Flowchart, Data Flow Architecture) — plus How-to-Use steps, What's Included, and three open options (§5–§13, full XML in §21).</p>
+<p><strong>Q2. Which GPIO connects to what?</strong>
+<strong>A.</strong> GPIO2 LED · GPIO4 relay · GPIO5 TRIG · GPIO6 ECHO · GPIO7 IR · GPIO8 SDA · GPIO9 SCL · GPIO10 SS · GPIO11 MOSI · GPIO12 SCK · GPIO13 MISO · GPIO14 RST (§9.1).</p>
+<p><strong>Q3. What are the I²C addresses?</strong>
+<strong>A.</strong> AHT10 0x38, MPU6050 0x68, BMP280 0x76 — printed on the sensor blocks (§9.2).</p>
+<p><strong>Q4. What is the critical wiring warning?</strong>
+<strong>A.</strong> Verbatim: "⚠ Note: All GND common. HC-SR04 ECHO needs voltage divider (1kΩ+2kΩ) to 3.3V!" (§6.4, §16).</p>
+<p><strong>Q5. How does the device get on the network?</strong>
+<strong>A.</strong> Flowchart: "Connect to WiFi?" — YES → Station Mode (get IP from router); NO / FAIL → Access Point Mode (IP: 192.168.4.1); both paths start the web server on Port 80 (§7).</p>
+<p><strong>Q6. What does the firmware do each cycle?</strong>
+<strong>A.</strong> MAIN LOOP: <code>server.handleClient()</code> serves HTTP; every 500 ms the timer fires → read AHT10/MPU6050/BMP280/HC-SR04/RC522/IR → update globals → LOOP BACK; browser requests hit GET / (dashboard), GET /data (JSON), GET /relay or /led (toggle actuator) (§7).</p>
+<p><strong>Q7. What libraries are named?</strong>
+<strong>A.</strong> Adafruit_AHTX0, Adafruit_MPU6050, Adafruit_BMP280, MFRC522 (§11).</p>
+<p><strong>Q8. How do I open and export the file?</strong>
+<strong>A.</strong> app.diagrams.net → Open Existing Diagram; or draw.io desktop (github.com/jgraph/drawio-desktop) → File → Open; or VS Code "Draw.io Integration" extension. Export as PNG, PDF, SVG, or JPEG (§12).</p>
+<p><strong>Q9. How often does the browser refresh?</strong>
+<strong>A.</strong> JavaScript <code>fetch('/data')</code> every 1 s (Layer 4), against a 500 ms sensor read (Layer 2).</p>
+<hr>
+<h2>20. Open Items, Placeholders, and Contradictions (flags)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Format</td>
+<td>Title-only question</td>
+<td>The chat title is just "a"; no separate question text — the answer's content (draw.io package) defines the report.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Incomplete drawing</td>
+<td>ECHO divider not drawn</td>
+<td>The critical warning (1kΩ+2kΩ divider to 3.3 V) exists only in legend cell lg6; no divider component appears in the wiring diagram.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Incomplete drawing</td>
+<td>Power rails partial</td>
+<td>Explicit edges exist only for 12 V → relay → load (e17, e18). The 5 V relay supply, 3.3 V sensor rails, and the ESP32's 5 V input are not drawn; the dashed breadboard note ("Common Rails: 3.3V &amp; GND") implies them.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Missing artifact</td>
+<td>No firmware</td>
+<td>The chat documents drivers, routes, and timing inside diagram boxes but includes no source code.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Internal inconsistency</td>
+<td>SS missing from flowchart SPI box</td>
+<td>Wiring defines GPIO10 (SS) via e12/p_g10; the flowchart's "Init SPI Bus (SCK=12, MOSI=11, MISO=13)" omits SS.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Missing spec</td>
+<td>Relay input level</td>
+<td>"Relay Module (5V, Controls 12V load)" driven directly by GPIO4; logic-level compatibility (3.3 V control) is not stated.</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Scope note</td>
+<td>No cost data</td>
+<td>No BOM or prices appear in the chat; §18 records this rather than inventing figures.</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Rendering note</td>
+<td>Emoji → ASCII mapping</td>
+<td>XML values contain five emoji glyphs (U+26A1 high-voltage, U+1F4F6 antenna-bars, U+1F5A5 computer, U+1F4F1 mobile-phone, U+1F4BB laptop; and ⚠ warning-sign in lg6). This report's copy maps them to <code>[bolt] [wifi] [pc] [mobile] [tablet]</code> for print rendering; ⚠ and I²C/Ω/→ glyphs are retained. The untouched original is delivered as <code>esp32_sensor_hub.drawio</code>.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Design gap</td>
+<td>No Wi-Fi retry loop</td>
+<td>The flowchart's decision is one-shot: YES → STA, NO/FAIL → AP; no edge returns to "Connect to WiFi?" for reconnect attempts.</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Metadata note</td>
+<td>File date</td>
+<td>Root <code>mxfile</code> carries <code>modified="2024-01-15T10:00:00.000Z"</code> (host app.diagrams.net, version 24.0.0, etag esp32hub) — predates this refinement; preserved as given.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>21. Appendix A — Complete draw.io XML (verbatim, emoji mapped per F8)</h2>
+<p>The block below is the full content of <code>esp32_sensor_hub.drawio</code> as delivered, with only the seven emoji glyphs replaced by the ASCII tags listed in Flag F8 (all tags appear inside <code>value="..."</code> attributes, so the XML remains well-formed). The untouched original (emoji intact) is shipped alongside this report as <code>esp32_sensor_hub.drawio</code>.</p>
+<pre><code class="language-text">&lt;mxfile host=&quot;app.diagrams.net&quot; modified=&quot;2024-01-15T10:00:00.000Z&quot; agent=&quot;Mozilla/5.0&quot; version=&quot;24.0.0&quot; etag=&quot;esp32hub&quot;&gt;
+  &lt;diagram name=&quot;Wiring Diagram&quot; id=&quot;wiring&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1200&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1600&quot; pageHeight=&quot;1200&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+
+        &lt;!-- Title --&gt;
+        &lt;mxCell id=&quot;title&quot; value=&quot;ESP32-S3 Complete Sensor Hub - Wiring Diagram&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;fontColor=#1A237E;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;400&quot; y=&quot;20&quot; width=&quot;800&quot; height=&quot;40&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- ESP32-S3 Main Board --&gt;
+        &lt;mxCell id=&quot;esp32&quot; value=&quot;ESP32-S3&amp;#xa;DevKit&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#1976D2;strokeColor=#0D47A1;fontColor=#FFFFFF;fontSize=18;fontStyle=1;strokeWidth=3;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;680&quot; y=&quot;450&quot; width=&quot;240&quot; height=&quot;380&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Left Pins on ESP32 --&gt;
+        &lt;mxCell id=&quot;p_3v3&quot; value=&quot;3V3&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FF5252;strokeColor=#C62828;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;470&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_gnd&quot; value=&quot;GND&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#212121;strokeColor=#000000;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;500&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_5v&quot; value=&quot;5V&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FF9800;strokeColor=#E65100;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;530&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g2&quot; value=&quot;GPIO2&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;570&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g4&quot; value=&quot;GPIO4&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;600&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g5&quot; value=&quot;GPIO5&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;630&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g6&quot; value=&quot;GPIO6&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;660&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g7&quot; value=&quot;GPIO7&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;640&quot; y=&quot;690&quot; width=&quot;40&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g8&quot; value=&quot;GPIO8 (SDA)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#00BCD4;strokeColor=#006064;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;620&quot; y=&quot;720&quot; width=&quot;60&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g9&quot; value=&quot;GPIO9 (SCL)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#00BCD4;strokeColor=#006064;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;620&quot; y=&quot;750&quot; width=&quot;60&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Right Pins --&gt;
+        &lt;mxCell id=&quot;p_g10&quot; value=&quot;GPIO10 (SS)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E91E63;strokeColor=#880E4F;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;920&quot; y=&quot;470&quot; width=&quot;70&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g11&quot; value=&quot;GPIO11 (MOSI)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E91E63;strokeColor=#880E4F;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;920&quot; y=&quot;500&quot; width=&quot;80&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g12&quot; value=&quot;GPIO12 (SCK)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E91E63;strokeColor=#880E4F;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;920&quot; y=&quot;530&quot; width=&quot;80&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g13&quot; value=&quot;GPIO13 (MISO)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E91E63;strokeColor=#880E4F;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;920&quot; y=&quot;560&quot; width=&quot;80&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;p_g14&quot; value=&quot;GPIO14 (RST)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#E91E63;strokeColor=#880E4F;fontColor=#FFFFFF;fontSize=10;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;920&quot; y=&quot;590&quot; width=&quot;80&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- AHT10 Sensor --&gt;
+        &lt;mxCell id=&quot;aht10&quot; value=&quot;AHT10&amp;#xa;Temp + Humidity&amp;#xa;(I²C: 0x38)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;100&quot; width=&quot;140&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- MPU6050 --&gt;
+        &lt;mxCell id=&quot;mpu6050&quot; value=&quot;MPU6050&amp;#xa;Accel + Gyro&amp;#xa;(I²C: 0x68)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;240&quot; width=&quot;140&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- BMP280 --&gt;
+        &lt;mxCell id=&quot;bmp280&quot; value=&quot;BMP280&amp;#xa;Pressure + Altitude&amp;#xa;(I²C: 0x76)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;380&quot; width=&quot;140&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- HC-SR04 Ultrasonic --&gt;
+        &lt;mxCell id=&quot;ultrasonic&quot; value=&quot;HC-SR04&amp;#xa;Ultrasonic Sensor&amp;#xa;TRIG | ECHO&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F57F17;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;540&quot; width=&quot;140&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- IR Sensor --&gt;
+        &lt;mxCell id=&quot;ir_sensor&quot; value=&quot;IR Sensor&amp;#xa;Obstacle Detection&amp;#xa;(Digital OUT)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F57F17;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;700&quot; width=&quot;140&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LED --&gt;
+        &lt;mxCell id=&quot;led&quot; value=&quot;LED + 220Ω&amp;#xa;(Output Indicator)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;840&quot; width=&quot;140&quot; height=&quot;70&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- RFID RC522 --&gt;
+        &lt;mxCell id=&quot;rfid&quot; value=&quot;RC522 RFID&amp;#xa;Card Reader&amp;#xa;(SPI)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F8BBD0;strokeColor=#C2185B;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1280&quot; y=&quot;380&quot; width=&quot;140&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Relay Module --&gt;
+        &lt;mxCell id=&quot;relay&quot; value=&quot;Relay Module&amp;#xa;(5V, Controls 12V load)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1280&quot; y=&quot;540&quot; width=&quot;160&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- 12V Power Supply --&gt;
+        &lt;mxCell id=&quot;power12v&quot; value=&quot;12V / 1A&amp;#xa;Power Supply&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCCBC;strokeColor=#BF360C;fontSize=12;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1280&quot; y=&quot;700&quot; width=&quot;160&quot; height=&quot;70&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Load / Motor Icon --&gt;
+        &lt;mxCell id=&quot;load&quot; value=&quot;Load&amp;#xa;(Fan/Motor/Bulb)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1280&quot; y=&quot;810&quot; width=&quot;160&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Breadboard Note --&gt;
+        &lt;mxCell id=&quot;bboard&quot; value=&quot;[bolt] Breadboard&amp;#xa;(Common Rails: 3.3V &amp;amp; GND)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFECB3;strokeColor=#FF6F00;fontSize=11;fontStyle=1;dashed=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;380&quot; y=&quot;950&quot; width=&quot;240&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- WiFi Cloud --&gt;
+        &lt;mxCell id=&quot;wifi&quot; value=&quot;[wifi] Wi-Fi&amp;#xa;Router&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;fillColor=#B39DDB;strokeColor=#4527A0;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1000&quot; y=&quot;200&quot; width=&quot;120&quot; height=&quot;70&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Browser --&gt;
+        &lt;mxCell id=&quot;browser&quot; value=&quot;[pc] Web Browser&amp;#xa;http://ESP32_IP&amp;#xa;(Dashboard)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1180&quot; y=&quot;180&quot; width=&quot;160&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- === CONNECTIONS === --&gt;
+
+        &lt;!-- I2C bus lines - AHT10 --&gt;
+        &lt;mxCell id=&quot;e1&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0288D1;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;aht10&quot; target=&quot;p_g8&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e2&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0288D1;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;aht10&quot; target=&quot;p_g9&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- I2C - MPU6050 --&gt;
+        &lt;mxCell id=&quot;e3&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0288D1;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;mpu6050&quot; target=&quot;p_g8&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e4&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0288D1;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;mpu6050&quot; target=&quot;p_g9&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- I2C - BMP280 --&gt;
+        &lt;mxCell id=&quot;e5&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0288D1;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bmp280&quot; target=&quot;p_g8&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e6&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0288D1;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bmp280&quot; target=&quot;p_g9&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Ultrasonic TRIG/ECHO --&gt;
+        &lt;mxCell id=&quot;e7&quot; value=&quot;TRIG&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#F57F17;strokeWidth=2;endArrow=none;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ultrasonic&quot; target=&quot;p_g5&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e8&quot; value=&quot;ECHO&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#F57F17;strokeWidth=2;endArrow=none;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ultrasonic&quot; target=&quot;p_g6&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- IR Sensor --&gt;
+        &lt;mxCell id=&quot;e9&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#F57F17;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ir_sensor&quot; target=&quot;p_g7&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LED --&gt;
+        &lt;mxCell id=&quot;e10&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2E7D32;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;led&quot; target=&quot;p_g2&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Relay --&gt;
+        &lt;mxCell id=&quot;e11&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2E7D32;strokeWidth=2;endArrow=none;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;relay&quot; target=&quot;p_g4&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- RFID SPI Connections --&gt;
+        &lt;mxCell id=&quot;e12&quot; value=&quot;SS&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C2185B;strokeWidth=2;endArrow=none;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;rfid&quot; target=&quot;p_g10&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e13&quot; value=&quot;MOSI&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C2185B;strokeWidth=2;endArrow=none;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;rfid&quot; target=&quot;p_g11&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e14&quot; value=&quot;SCK&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C2185B;strokeWidth=2;endArrow=none;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;rfid&quot; target=&quot;p_g12&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e15&quot; value=&quot;MISO&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C2185B;strokeWidth=2;endArrow=none;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;rfid&quot; target=&quot;p_g13&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;e16&quot; value=&quot;RST&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#C2185B;strokeWidth=2;endArrow=none;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;rfid&quot; target=&quot;p_g14&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- 12V power to relay --&gt;
+        &lt;mxCell id=&quot;e17&quot; value=&quot;12V&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#BF360C;strokeWidth=3;endArrow=classic;fontSize=10;fontStyle=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;power12v&quot; target=&quot;relay&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Relay to load --&gt;
+        &lt;mxCell id=&quot;e18&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#E65100;strokeWidth=3;endArrow=classic;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;relay&quot; target=&quot;load&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- WiFi to ESP32 --&gt;
+        &lt;mxCell id=&quot;e19&quot; value=&quot;Wi-Fi&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;endArrow=classic;fontSize=11;fontStyle=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;esp32&quot; target=&quot;wifi&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- WiFi to Browser --&gt;
+        &lt;mxCell id=&quot;e20&quot; value=&quot;HTTP&quot; style=&quot;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#4527A0;strokeWidth=2;dashed=1;endArrow=classic;fontSize=11;fontStyle=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;wifi&quot; target=&quot;browser&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LEGEND --&gt;
+        &lt;mxCell id=&quot;legend_bg&quot; value=&quot;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#616161;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1000&quot; y=&quot;900&quot; width=&quot;440&quot; height=&quot;220&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;legend_title&quot; value=&quot;LEGEND&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1000&quot; y=&quot;905&quot; width=&quot;440&quot; height=&quot;25&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;lg1&quot; value=&quot;I²C Bus (Blue)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1020&quot; y=&quot;940&quot; width=&quot;180&quot; height=&quot;25&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;lg2&quot; value=&quot;SPI Bus (Pink)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#F8BBD0;strokeColor=#C2185B;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1020&quot; y=&quot;975&quot; width=&quot;180&quot; height=&quot;25&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;lg3&quot; value=&quot;Digital GPIO (Yellow)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F57F17;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1020&quot; y=&quot;1010&quot; width=&quot;180&quot; height=&quot;25&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;lg4&quot; value=&quot;Output/Actuator (Green)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1020&quot; y=&quot;1045&quot; width=&quot;180&quot; height=&quot;25&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;lg5&quot; value=&quot;Power (Red/Orange)&quot; style=&quot;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFCCBC;strokeColor=#BF360C;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1020&quot; y=&quot;1080&quot; width=&quot;180&quot; height=&quot;25&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;lg6&quot; value=&quot;⚠ Note: All GND common. HC-SR04 ECHO needs voltage divider (1kΩ+2kΩ) to 3.3V!&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;fontColor=#D84315;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1220&quot; y=&quot;940&quot; width=&quot;220&quot; height=&quot;180&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+
+  &lt;diagram name=&quot;System Flowchart&quot; id=&quot;flowchart&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1200&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1400&quot; pageHeight=&quot;1200&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+
+        &lt;!-- Title --&gt;
+        &lt;mxCell id=&quot;ft&quot; value=&quot;ESP32-S3 Sensor Hub - System Flowchart&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=22;fontStyle=1;fontColor=#1A237E;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;350&quot; y=&quot;20&quot; width=&quot;700&quot; height=&quot;40&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- START --&gt;
+        &lt;mxCell id=&quot;start&quot; value=&quot;START / Power ON&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;fontColor=#FFFFFF;fontSize=14;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;600&quot; y=&quot;80&quot; width=&quot;200&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Init Serial --&gt;
+        &lt;mxCell id=&quot;init_serial&quot; value=&quot;Initialize Serial (115200)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;600&quot; y=&quot;180&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Init Pins --&gt;
+        &lt;mxCell id=&quot;init_pins&quot; value=&quot;Configure GPIO Pins&amp;#xa;(Input/Output modes)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;600&quot; y=&quot;260&quot; width=&quot;200&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Init I2C --&gt;
+        &lt;mxCell id=&quot;init_i2c&quot; value=&quot;Init I²C Bus&amp;#xa;(SDA=8, SCL=9)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;300&quot; y=&quot;360&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Init SPI --&gt;
+        &lt;mxCell id=&quot;init_spi&quot; value=&quot;Init SPI Bus&amp;#xa;(SCK=12, MOSI=11, MISO=13)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F8BBD0;strokeColor=#C2185B;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;900&quot; y=&quot;360&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Init sensors --&gt;
+        &lt;mxCell id=&quot;init_sensors&quot; value=&quot;Initialize Sensors:&amp;#xa;• AHT10 • MPU6050&amp;#xa;• BMP280 • RC522&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;600&quot; y=&quot;460&quot; width=&quot;200&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- WiFi --&gt;
+        &lt;mxCell id=&quot;wifi_check&quot; value=&quot;Connect to WiFi?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;600&quot; y=&quot;580&quot; width=&quot;200&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- STA --&gt;
+        &lt;mxCell id=&quot;sta&quot; value=&quot;Station Mode&amp;#xa;Get IP from Router&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B39DDB;strokeColor=#4527A0;fontColor=#FFFFFF;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;330&quot; y=&quot;600&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- AP --&gt;
+        &lt;mxCell id=&quot;ap&quot; value=&quot;Access Point Mode&amp;#xa;IP: 192.168.4.1&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#EF9A9A;strokeColor=#C62828;fontColor=#FFFFFF;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;890&quot; y=&quot;600&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Web Server --&gt;
+        &lt;mxCell id=&quot;webserver&quot; value=&quot;Start Web Server (Port 80)&amp;#xa;Register Routes: / /data /relay /led&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#CE93D8;strokeColor=#6A1B9A;fontColor=#FFFFFF;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;560&quot; y=&quot;710&quot; width=&quot;280&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LOOP START --&gt;
+        &lt;mxCell id=&quot;loop_start&quot; value=&quot;MAIN LOOP&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;fillColor=#FF7043;strokeColor=#BF360C;fontColor=#FFFFFF;fontSize=14;fontStyle=1;strokeWidth=2;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;620&quot; y=&quot;810&quot; width=&quot;160&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Handle Client --&gt;
+        &lt;mxCell id=&quot;handle_client&quot; value=&quot;server.handleClient()&amp;#xa;(Serve HTTP requests)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFCCBC;strokeColor=#BF360C;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;200&quot; y=&quot;910&quot; width=&quot;220&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Timer check --&gt;
+        &lt;mxCell id=&quot;timer&quot; value=&quot;500ms Elapsed?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;600&quot; y=&quot;900&quot; width=&quot;200&quot; height=&quot;90&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Read Sensors --&gt;
+        &lt;mxCell id=&quot;read_sensors&quot; value=&quot;Read All Sensors:&amp;#xa;• AHT10 → Temp/Humidity&amp;#xa;• MPU6050 → Accel/Gyro&amp;#xa;• BMP280 → Pressure/Alt&amp;#xa;• HC-SR04 → Distance&amp;#xa;• RC522 → RFID UID&amp;#xa;• IR → Digital state&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#DCEDC8;strokeColor=#558B2F;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;960&quot; y=&quot;880&quot; width=&quot;220&quot; height=&quot;140&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Update State --&gt;
+        &lt;mxCell id=&quot;update&quot; value=&quot;Update Global Variables&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F4C3;strokeColor=#827717;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;990&quot; y=&quot;1060&quot; width=&quot;160&quot; height=&quot;50&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Client Request --&gt;
+        &lt;mxCell id=&quot;req&quot; value=&quot;Browser Requests?&quot; style=&quot;rhombus;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57F17;fontSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;1030&quot; width=&quot;200&quot; height=&quot;80&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Serve HTML --&gt;
+        &lt;mxCell id=&quot;serve_html&quot; value=&quot;GET / → Serve Dashboard HTML&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;20&quot; y=&quot;1160&quot; width=&quot;200&quot; height=&quot;50&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;serve_json&quot; value=&quot;GET /data → Send JSON&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;240&quot; y=&quot;1160&quot; width=&quot;180&quot; height=&quot;50&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;serve_ctrl&quot; value=&quot;GET /relay or /led&amp;#xa;→ Toggle Actuator&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;440&quot; y=&quot;1150&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Arrows --&gt;
+        &lt;mxCell id=&quot;a1&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;start&quot; target=&quot;init_serial&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a2&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;init_serial&quot; target=&quot;init_pins&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a3&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;init_pins&quot; target=&quot;init_i2c&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a4&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;init_pins&quot; target=&quot;init_spi&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a5&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;init_i2c&quot; target=&quot;init_sensors&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a6&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;init_spi&quot; target=&quot;init_sensors&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a7&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;init_sensors&quot; target=&quot;wifi_check&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a8&quot; value=&quot;YES&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#2E7D32;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;wifi_check&quot; target=&quot;sta&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a9&quot; value=&quot;NO / FAIL&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#C62828;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;wifi_check&quot; target=&quot;ap&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a10&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;sta&quot; target=&quot;webserver&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a11&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ap&quot; target=&quot;webserver&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a12&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;webserver&quot; target=&quot;loop_start&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a13&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;loop_start&quot; target=&quot;handle_client&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a14&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;loop_start&quot; target=&quot;timer&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a15&quot; value=&quot;YES&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#2E7D32;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;timer&quot; target=&quot;read_sensors&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a16&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;read_sensors&quot; target=&quot;update&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a17&quot; value=&quot;LOOP BACK&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;dashed=1;fontSize=10;fontStyle=1;fontColor=#BF360C;exitX=0.5;exitY=1;entryX=1;entryY=0.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;update&quot; target=&quot;loop_start&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a18&quot; value=&quot;NO&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#C62828;exitX=0;exitY=0.5;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;timer&quot; target=&quot;req&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a19&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;handle_client&quot; target=&quot;req&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a20&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;req&quot; target=&quot;serve_html&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a21&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;req&quot; target=&quot;serve_json&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a22&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;req&quot; target=&quot;serve_ctrl&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+
+  &lt;diagram name=&quot;Data Flow Architecture&quot; id=&quot;dataflow&quot;&gt;
+    &lt;mxGraphModel dx=&quot;1800&quot; dy=&quot;1200&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1400&quot; pageHeight=&quot;900&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;
+      &lt;root&gt;
+        &lt;mxCell id=&quot;0&quot; /&gt;
+        &lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;
+
+        &lt;!-- Title --&gt;
+        &lt;mxCell id=&quot;dt&quot; value=&quot;Data Flow Architecture - Sensors → ESP32 → Web Dashboard&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=22;fontStyle=1;fontColor=#1A237E;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;200&quot; y=&quot;20&quot; width=&quot;1000&quot; height=&quot;40&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LAYER 1: Physical Sensors --&gt;
+        &lt;mxCell id=&quot;layer1&quot; value=&quot;LAYER 1: Physical Layer (Sensors &amp;amp; Actuators)&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;fontColor=#0277BD;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;80&quot; width=&quot;500&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;s1&quot; value=&quot;AHT10&amp;#xa;(I²C)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;130&quot; width=&quot;90&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;s2&quot; value=&quot;MPU6050&amp;#xa;(I²C)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;150&quot; y=&quot;130&quot; width=&quot;90&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;s3&quot; value=&quot;BMP280&amp;#xa;(I²C)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B3E5FC;strokeColor=#0277BD;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;250&quot; y=&quot;130&quot; width=&quot;90&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;s4&quot; value=&quot;HC-SR04&amp;#xa;(GPIO)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F57F17;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;350&quot; y=&quot;130&quot; width=&quot;90&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;s5&quot; value=&quot;IR Sensor&amp;#xa;(GPIO)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#F57F17;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;450&quot; y=&quot;130&quot; width=&quot;90&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;s6&quot; value=&quot;RC522&amp;#xa;(SPI)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F8BBD0;strokeColor=#C2185B;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;550&quot; y=&quot;130&quot; width=&quot;90&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a_led&quot; value=&quot;LED&amp;#xa;(GPIO)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;700&quot; y=&quot;130&quot; width=&quot;90&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;a_relay&quot; value=&quot;Relay + 12V&amp;#xa;(GPIO)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;800&quot; y=&quot;130&quot; width=&quot;100&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LAYER 2: ESP32 Processing --&gt;
+        &lt;mxCell id=&quot;layer2&quot; value=&quot;LAYER 2: ESP32-S3 Processing&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;fontColor=#1565C0;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;240&quot; width=&quot;500&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;esp_box&quot; value=&quot;ESP32-S3 Microcontroller&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#1976D2;strokeColor=#0D47A1;fontColor=#FFFFFF;fontSize=14;fontStyle=1;strokeWidth=3;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;290&quot; width=&quot;850&quot; height=&quot;220&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;drv1&quot; value=&quot;Sensor Drivers&amp;#xa;• Adafruit_AHTX0&amp;#xa;• Adafruit_MPU6050&amp;#xa;• Adafruit_BMP280&amp;#xa;• MFRC522&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0277BD;fontSize=10;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;330&quot; width=&quot;180&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;drv2&quot; value=&quot;Data Processing&amp;#xa;• Read every 500ms&amp;#xa;• Type conversion&amp;#xa;• Range validation&amp;#xa;• Store in globals&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#EF6C00;fontSize=10;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;290&quot; y=&quot;330&quot; width=&quot;180&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;drv3&quot; value=&quot;Web Server (Port 80)&amp;#xa;• Route: /&amp;#xa;• Route: /data (JSON)&amp;#xa;• Route: /relay?state=&amp;#xa;• Route: /led?state=&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#6A1B9A;fontSize=10;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;500&quot; y=&quot;330&quot; width=&quot;180&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;drv4&quot; value=&quot;WiFi Stack&amp;#xa;• STA / AP mode&amp;#xa;• DHCP client&amp;#xa;• TCP/IP&amp;#xa;• HTTP handling&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#4527A0;fontSize=10;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;700&quot; y=&quot;330&quot; width=&quot;180&quot; height=&quot;110&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;ram&quot; value=&quot;RAM (Global State Variables): temp, humidity, pressure, distance, accel/gyro, RFID UID, relay/led state&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#FFECB3;strokeColor=#FF6F00;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;80&quot; y=&quot;460&quot; width=&quot;800&quot; height=&quot;40&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LAYER 3: Network --&gt;
+        &lt;mxCell id=&quot;layer3&quot; value=&quot;LAYER 3: Network Layer&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;fontColor=#4527A0;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;540&quot; width=&quot;500&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;net&quot; value=&quot;[wifi] Wi-Fi Network (2.4 GHz) — HTTP over TCP/IP&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#B39DDB;strokeColor=#4527A0;fontColor=#FFFFFF;fontSize=13;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;580&quot; width=&quot;850&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- LAYER 4: Client --&gt;
+        &lt;mxCell id=&quot;layer4&quot; value=&quot;LAYER 4: Presentation Layer (Web Dashboard)&quot; style=&quot;text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;fontColor=#6A1B9A;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;670&quot; width=&quot;500&quot; height=&quot;30&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;html&quot; value=&quot;HTML/CSS UI&amp;#xa;(Cards + Layout)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;50&quot; y=&quot;720&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;js&quot; value=&quot;JavaScript&amp;#xa;fetch('/data') every 1s&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;260&quot; y=&quot;720&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;dom&quot; value=&quot;DOM Update&amp;#xa;(Real-time values)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;470&quot; y=&quot;720&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;ctrl&quot; value=&quot;Control Buttons&amp;#xa;(Relay / LED)&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#4527A0;fontSize=11;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;680&quot; y=&quot;720&quot; width=&quot;180&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- User Devices --&gt;
+        &lt;mxCell id=&quot;pc&quot; value=&quot;[pc] PC / Laptop&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#616161;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1000&quot; y=&quot;620&quot; width=&quot;150&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;mob&quot; value=&quot;[mobile] Mobile&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#616161;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1000&quot; y=&quot;700&quot; width=&quot;150&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;tab&quot; value=&quot;[tablet] Tablet&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#616161;fontSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;
+          &lt;mxGeometry x=&quot;1000&quot; y=&quot;780&quot; width=&quot;150&quot; height=&quot;60&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;!-- Data Flow Arrows --&gt;
+        &lt;mxCell id=&quot;df1&quot; value=&quot;Sensor Data&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#0277BD;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s1&quot; target=&quot;esp_box&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df2&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#0277BD;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s2&quot; target=&quot;esp_box&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df3&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#0277BD;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s3&quot; target=&quot;esp_box&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df4&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#F57F17;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s4&quot; target=&quot;esp_box&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df5&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#F57F17;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s5&quot; target=&quot;esp_box&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df6&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#C2185B;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;s6&quot; target=&quot;esp_box&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df7&quot; value=&quot;Control&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#2E7D32;fontSize=10;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;esp_box&quot; target=&quot;a_led&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df8&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#2E7D32;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;esp_box&quot; target=&quot;a_relay&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;df9&quot; style=&quot;endArrow=classic;html=1;strokeWidth=3;strokeColor=#4527A0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;esp_box&quot; target=&quot;net&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df10&quot; value=&quot;JSON Response&quot; style=&quot;endArrow=classic;html=1;strokeWidth=3;strokeColor=#4527A0;fontSize=10;fontStyle=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;net&quot; target=&quot;html&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+        &lt;mxCell id=&quot;df11&quot; value=&quot;HTTP Request&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#6A1B9A;fontSize=10;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;pc&quot; target=&quot;net&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df12&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#6A1B9A;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;mob&quot; target=&quot;net&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+        &lt;mxCell id=&quot;df13&quot; style=&quot;endArrow=classic;html=1;strokeWidth=2;strokeColor=#6A1B9A;dashed=1;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;tab&quot; target=&quot;net&quot;&gt;
+          &lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;
+        &lt;/mxCell&gt;
+
+      &lt;/root&gt;
+    &lt;/mxGraphModel&gt;
+  &lt;/diagram&gt;
+&lt;/mxfile&gt;
+</code></pre>
+<hr>
+<h2>22. Refinement Summary</h2>
+<h3>22.1 Structural changes made</h3>
+<ul>
+<li>Reordered the single-answer chat into a publication-grade report: Abstract → Aim/Objectives → Verbatim Title → Must/Must-Not → Deliverable Overview (How-to-Use steps + file metadata) → the three diagram sections with full cell/edge tables (§6–§8) → consolidated pin/bus/timing tables (§9) → Theory → Software Stack → Open options (§12) → Features → Advantages → Disadvantages → Precautions → Enhancements/Future-Proofing → Cost note → Q&amp;A → Flags → verbatim XML Appendix (§21) → this summary.</li>
+<li>Converted the three diagram tabs from raw XML into readable tables (37 wiring cells/edges, 41 flowchart nodes/edges, 25 dataflow cells/edges) while the complete XML is preserved in the appendix.</li>
+<li>Kept every literal string (pin labels, block values, route names, warnings, instructions, metadata attributes) exact; normalized only the source's decorative emoji markers (three section-label emoji in headings, and the XML's five emoji glyphs per Flag F8) so all four output formats render cleanly.</li>
+<li>Added labeled sections the source implied: Requirements, Theory, Software Stack, consolidated Pin Configuration, Precautions, Q&amp;A, Flags — all grounded in the pasted chat.</li>
+</ul>
+<h3>22.2 Redundancies consolidated</h3>
+<ul>
+<li>Pin usage appears in the wiring edges (§6.3), flowchart init boxes (§7.1), and dataflow buses (§8) — consolidated into the master GPIO table (§9.1) with cross-references.</li>
+<li>Timing values (500 ms, 1 s, port 80, 115200) appear in multiple diagram boxes — collected once in §9.3.</li>
+<li>The three "How to Open" options and export sentence live in §12; §5 keeps only the four How-to-Use steps.</li>
+<li>"What's Included" (§13) restates the diagram sections as ordered feature lists rather than duplicating their tables.</li>
+<li>The ECHO-divider warning appears in §6.4 (verbatim), §16 (precaution), and §20 (F2) — each has a distinct role: preservation, action, flag.</li>
+</ul>
+<h3>22.3 Ambiguities, contradictions, and incomplete placeholders found in the source</h3>
+<ul>
+<li><strong>F1</strong> — title-only "a" request.</li>
+<li><strong>F2</strong> — ECHO voltage divider warned in the legend but not drawn.</li>
+<li><strong>F3</strong> — power rails only partially drawn (12 V path explicit; 5 V/3.3 V implied).</li>
+<li><strong>F4</strong> — no firmware despite a fully documented software stack.</li>
+<li><strong>F5</strong> — flowchart SPI init omits SS=GPIO10 that the wiring defines.</li>
+<li><strong>F6</strong> — relay module input logic level unspecified.</li>
+<li><strong>F7</strong> — no BOM/cost data.</li>
+<li><strong>F8</strong> — emoji glyphs mapped to ASCII tags in this report; untouched original shipped separately.</li>
+<li><strong>F9</strong> — no Wi-Fi reconnect/retry path in the flowchart.</li>
+<li><strong>F10</strong> — file metadata date 2024-01-15 preserved as given.</li>
+</ul>
+<p><em>End of report.</em></p>
+</body>
+</html>
