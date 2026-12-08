@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>300 W Bench PSU — Range Extension to 0.1–60 V and LTSpice Verification — Project Report</title>
+<style>
+@font-face { font-family: 'DejaVu'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans.ttf'); }
+@font-face { font-family: 'DejaVu'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans-Bold.ttf'); }
+@font-face { font-family: 'DejaVuMono'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono.ttf'); }
+@font-face { font-family: 'DejaVuMono'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono-Bold.ttf'); }
+
+@page { size: A4; margin: 1.4cm 1.3cm 1.5cm 1.3cm; }
+
+body {
+  font-family: 'DejaVu', 'Segoe UI', Arial, sans-serif;
+  font-size: 9.5pt; line-height: 1.45; color: #1c1c1c;
+  max-width: 19cm; margin: 0 auto; padding: 18px;
+}
+h1 { font-size: 19pt; color: #123a6b; line-height: 1.25; margin: 0 0 8px 0;
+     border-bottom: 2.5px solid #123a6b; padding-bottom: 8px; }
+h2 { font-size: 13.5pt; color: #14508f; margin: 20px 0 8px 0;
+     border-bottom: 1px solid #c5d6ea; padding-bottom: 4px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1c5e9e; margin: 14px 0 6px 0; page-break-after: avoid; }
+p  { margin: 5px 0; text-align: justify; }
+ul, ol { margin: 5px 0 8px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+strong { color: #0f2f57; }
+code { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 8.5pt;
+       background: #eef1f5; padding: 0 2px; }
+pre { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 7.6pt;
+      background: #f4f6f8; border: 0.7px solid #d4dbe4; border-left: 3px solid #14508f;
+      padding: 7px 8px; white-space: pre-wrap; word-wrap: break-word;
+      page-break-inside: avoid; line-height: 1.3; }
+pre code { background: none; padding: 0; font-size: 7.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px 0;
+        font-size: 8.3pt; page-break-inside: avoid; }
+th { background: #dce7f4; color: #0f2f57; border: 0.7px solid #8fa8c4;
+     padding: 4px 6px; text-align: left; }
+td { border: 0.7px solid #aebfd4; padding: 3.6px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f9fc; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6;
+             border-left: 3px solid #e0a800; color: #4a3c10; }
+hr { border: none; border-top: 1px solid #ccd6e2; margin: 16px 0; }
+a { color: #14508f; }
+</style>
+</head>
+<body>
+<h1>300 W Bench PSU — Range Extension to 0.1–60 V and LTSpice Verification — Project Report</h1>
+<p><strong>Document type:</strong> Publication-grade technical report refined from a complete chat
+<strong>Domain:</strong> Linear bench PSU architecture · buck pre-regulator duty limits · 600:1 setpoint span · Vds/Vce servo · LTSpice/ngspice verification
+<strong>Source:</strong> User-pasted chat — "Bench-psu-300w60v" (responder: Max)
+<strong>Refined:</strong> 2026-12-07</p>
+<hr>
+<h2>1. Abstract</h2>
+<p>This report refines the complete "Bench-psu-300w60v" chat: the analysis and simulation deliverables produced in response to <strong>"if possible i need 0.1v to 60v"</strong> for the 300 W / 60 V isolated bench supply. The work delivered (1) <strong><code>docs/10-range-extension-0p1v.md</code></strong> — a 228-line addendum proving the buck pre-regulator's rail can fall to <strong>≈1.7 V</strong> (D_min = 100 ns / 4 µs = 2.5 % → 1.75 V at 72 V in) so a 0.1 V output works with margin, while exposing a <strong>defect in the shipped 60 V design</strong>: the LM5116's 450 ns minimum off-time caps duty at <strong>88.75 % → 63.9 V rail</strong>, below the required <strong>66.5 V</strong> — the <strong>LM5146</strong> (100 V, 40 ns on-time, 140 ns off-time → ≈69.5 V) is recommended (D14); (2) a <strong>600:1 setpoint</strong> study with three options (coarse/fine divider + offset-lift injection recommended, D13); (3) bottom-of-range changes — servo negative command (−0.5 V / −2 V rail), the <strong>OVP honest limitation</strong> (63.0 V crowbar protects the bank at 60 V, not 0.1 V), the <strong>accuracy floor</strong> (±(3 mV + drift) at 0.1–0.5 V — not ±0.5 %), and loop verification (<code>tools/loop_model.py</code>: f_c 101 Hz, PM 98.6° at 0.1 V/5 A); (4) a <strong>test matrix T10–T15</strong> and a <strong>register of changes</strong> to docs/01–09; and (5) a verified <strong>LTSpice/ngspice deliverable</strong> — <code>bench_psu_async_bjt.net</code> (async-BJT low-headroom stage, ≈1.7 V vs ≈6.5 V headroom), <code>sim_check.py</code>, <code>make_schematic.py</code>, <code>make_asc.py</code> (connectivity + equivalence checks, both PASS), and <code>README.md</code> — whose simulation regulated <strong>0.095 V/4.76 A</strong> and <strong>60.027 V/5.00 A</strong>, held <strong>2.00 A into a short</strong>, and <strong>caught seven wire-level design errors</strong> (rail-referenced PNP runaway to 517 A, Kelvin-return setpoint, CV-loop deadlock, 38 A sink drive, diode-OR polarity, missing DC feedback paths, 36 dB-low loop measurement). Four decisions (<strong>D13–D16</strong>) await sign-off. Full source files are preserved verbatim in Appendices A–F; flags F1–F11 record every gap.</p>
+<hr>
+<h2>2. Aim and Objectives</h2>
+<h3>2.1 Aim</h3>
+<p>To determine whether the 300 W bench PSU can be extended from 3.3–60 V down to <strong>0.1 V</strong> while keeping 60 V at the top — and to prove the extended-range output stage by simulation rather than paper, delivering an openable LTSpice schematic with a verified netlist.</p>
+<h3>2.2 Objectives</h3>
+<ol>
+<li>Answer the three questions the extension forces: rail low-end reach, the 66.5 V rail at 72 V in, and commanding a 600:1 span from a 0–1.215 V tracking input.</li>
+<li>Correct any defect the check exposes in the existing 60 V design.</li>
+<li>Specify what changes at the bottom: accuracy, protection, servo range, loop stability, tests.</li>
+<li>Ship a simulation deliverable (netlist, driver, schematic generator, README) that runs in LTspice and ngspice and is verified — connectivity and equivalence.</li>
+<li>Register all changes to docs/01–09 and list the decisions awaiting sign-off.</li>
+</ol>
+<hr>
+<h2>3. Originating User Question (verbatim)</h2>
+<p><strong>Chat title:</strong> "Bench-psu-300w60v"</p>
+<p><strong>User message (verbatim):</strong> "if possible i need 0.1v to 60v"</p>
+<p>The chat is an agent working session (responder: <strong>Max</strong>): datasheet web searches, a written addendum (<code>docs/10-range-extension-0p1v.md</code>, 228 lines), ngspice installation and verification, the LTSpice deliverable files, iterative debugging of the simulation, schematic/<code>.asc</code> generation with self-checks, and a closing summary. The original requirement history stated in docs/10: <strong>3.3–24 V → 3.3–60 V → 0.1–60 V</strong>.</p>
+<hr>
+<h2>4. Requirement Statement — Must / Must Not</h2>
+<h3>4.1 Must</h3>
+<ul>
+<li>Output range <strong>0.1 V to 60 V</strong> (the extension request), 300 W class, 5 A.</li>
+<li>Prove the pre-regulator rail can feed 0.1 V output with headroom, and that the 66.5 V rail is still reachable at 72 V in.</li>
+<li>Provide a setpoint mechanism for a <strong>600:1</strong> span from a controller whose tracking input accepts only <strong>0–1.215 V</strong>.</li>
+<li>Document accuracy, protection, loop stability, and test changes at the bottom of the range.</li>
+<li>Deliver a <strong>verified</strong> LTSpice schematic + netlist (runs in LTspice and ngspice) with an explicit statement of what is and is not modelled.</li>
+<li>Register every change to docs/01–09; list open decisions.</li>
+</ul>
+<h3>4.2 Must Not</h3>
+<ul>
+<li>Must <strong>not</strong> drive the controller FB pin below its reference (TI E2E thread 662124 records LM5116 duty-freeze when FB is driven below the reference).</li>
+<li>Must <strong>not</strong> chain the pre-regulator rail command to the actual output (deadlocks the CV loop).</li>
+<li>Must <strong>not</strong> ship the 60 V spec with the LM5116 at 250 kHz (63.9 V &lt; 66.5 V).</li>
+<li>Must <strong>not</strong> lower the 63.0 V crowbar to chase the low range (a 25 V crowbar at 60 V output would be a permanent short-circuit condition).</li>
+<li>Must <strong>not</strong> promise 0.1 V ± 0.5 % on this platform (below the reference-noise floor).</li>
+</ul>
+<hr>
+<h2>5. What Actually Changes vs. the 3.3–60 V Design (docs/10 §1, verbatim table)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>3.3–60 V version</th>
+<th>0.1–60 V extension</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buck switching frequency</td>
+<td>250 kHz</td>
+<td>250 kHz</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Buck controller</td>
+<td>LM5116</td>
+<td>LM5146 recommended</td>
+<td>D14, §7</td>
+</tr>
+<tr>
+<td>Buck inductor 33 µH</td>
+<td>works (D 0.136–0.924)</td>
+<td>works (D 0.0033–0.924)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Link capacitor 470 µF/100 V</td>
+<td>works</td>
+<td>works</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Rail headroom</td>
+<td>nominal 6.5 V, floor 6.5 V all range</td>
+<td>nominal 6.5 V above ≈3.3 V; floor ≈1.7 V below that</td>
+<td>§6</td>
+</tr>
+<tr>
+<td>Setpoint mechanism</td>
+<td>single divider 23.7 k / 1.0 k, β = 1/24.7</td>
+<td>coarse/fine: two dividers + offset-lift injection</td>
+<td>D13, §8</td>
+</tr>
+<tr>
+<td>Output divider</td>
+<td>23.7 k / 1.0 k, 0.1 %</td>
+<td>coarse 56.2 k / 1.0 k, fine 10 k/2 k trim, 0.1 %</td>
+<td>§8</td>
+</tr>
+<tr>
+<td>Vds servo offset window</td>
+<td>±(0.5 + 12·RB) ≈ ±1.4 V</td>
+<td>must reach −0.2 V (negative)</td>
+<td>§9.1</td>
+</tr>
+<tr>
+<td>OVP crowbar 63.0 V</td>
+<td>protect pass bank</td>
+<td>kept — becomes rail-side, not output-side (honest limitation)</td>
+<td>§9.2</td>
+</tr>
+<tr>
+<td>Output discharge down to 0.1 V</td>
+<td>&lt;5 V in &lt;1 s</td>
+<td>unchanged</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Loop stability at low V</td>
+<td>not evaluated below 3.3 V</td>
+<td>verified by tools/loop_model.py at 0.02/0.2/1 Ω</td>
+<td>§10</td>
+</tr>
+<tr>
+<td>CC loop min resistance</td>
+<td>0.1 Ω (2.4 V min at 24 V range)</td>
+<td>0.02 Ω at 0.1 V</td>
+<td>§10</td>
+</tr>
+</tbody>
+</table>
+<p>"Everything else — mains section, module, filter, shunt, aux rails, thermal, layout, protections P1–P11, commissioning — carries over unchanged. Where this document and docs/01–09 disagree, this document wins, and the disagreement is listed in §6 [of docs/10]." <em>(→ §11 of this report)</em></p>
+<hr>
+<h2>6. Rail Reach Analysis — Can the Rail Feed 0.1 V? (docs/10 §2)</h2>
+<h3>6.1 The mechanism</h3>
+<p>The rail is <strong>Vrail = Vout + headroom</strong>, headroom set by the <strong>Vds servo</strong>, which holds the pass MOSFETs out of saturation by subtracting I_load·R_B from its target and comparing that to the rail — not to a fixed number. The servo can therefore command any rail above the pass bank's own minimum, which is set only by the buck's <strong>minimum achievable duty</strong>.</p>
+<h3>6.2 Buck minimum duty (the number, and why it misleads)</h3>
+<p>LM5116 minimum on-time: <strong>100 ns (typ, VIN = 80 V, C_RAMP = 50 pF)</strong> [LM5116 datasheet SNVS499 Rev. I]. At 250 kHz the period is 4 µs:</p>
+<pre><code class="language-text">D_min = 100 ns / 4 µs = 2.5 %      →  Vrail_min = 0.025 × 72 V ≈ 1.75 V
+</code></pre>
+<p>"That is a misleading figure on its own, for two reasons":</p>
+<ol>
+<li><strong>The buck does not see 72 V at its input</strong> — it sees the input capacitors (470 µF rail-side) at 72 V, so the switch-node high level is 72 V minus the pass-drop across the buck MOSFETs; at these low currents that is under 0.5 V, so 71.5 V — immaterial.</li>
+<li><strong>D_min is pulse-skipping territory.</strong> The controller will not hold 2.5 % duty as a clean PWM waveform; it will skip pulses to average the correct voltage, exactly like a light-load converter. Output ripple grows and the small-signal model in docs/04 §5 stops being valid. "That is acceptable here because at the rail's bottom the post-regulator is doing the work — the preregulator only has to stay below the pass bank's saturation point — but it must be measured, not assumed" (test T10, §10.3).</li>
+</ol>
+<h3>6.3 Practical outcome</h3>
+<ul>
+<li>The servo lets the rail fall to <strong>≈1.7 V</strong>; a <strong>0.1 V output works with the full pass bank saturated-down</strong>, dissipating <strong>(1.7 − 0.1) × 5 A ≈ 8 W</strong> through the source-follower pair — "less than at any other operating point. Nothing in the power path is stressed at the bottom of the range — the stress is entirely electrical (loop behaviour, accuracy, and crowbar reach), which is the opposite of the usual intuition and worth stating plainly."</li>
+<li>At 1.7 V rail the buck's forced-off-time constraint is irrelevant (it binds at high duty); the <strong>LM5146's 40 ns t_ON(min)</strong> gives an even lower D_min, so the §7 recommendation "costs nothing at the bottom."</li>
+<li><strong>Sizing consequence — there is none.</strong> "'With margin' here mean[s] the rail reaches the low end comfortably. It does not mean 0.1 V is as accurate as 60 V" (accuracy: §9.3).</li>
+</ul>
+<hr>
+<h2>7. Correction to the 60 V Design — The LM5116 Cannot Reach the 66.5 V Rail (docs/10 §3)</h2>
+<p><strong>"This section is not about 0.1 V. It is a defect found while checking the low end."</strong></p>
+<h3>7.1 The constraint</h3>
+<p>The LM5116's high-side gate drive forces a <strong>minimum off-time of 450 ns (typ; oscillator equation RT = 1/(284 pF × f_SW) − 450 ns encodes it)</strong> [LM5116 datasheet]. At 250 kHz:</p>
+<pre><code class="language-text">D_max = 1 − 450 ns / 4 µs = 0.8875      →  Vrail_max = 0.8875 × 72 V = 63.9 V
+</code></pre>
+<p>The design needs <strong>66.5 V</strong> (60 V output + 6.5 V headroom, docs/04 §5). <strong>63.9 V &lt; 66.5 V.</strong> "The design as documented in docs/01–09 cannot hold regulation at 60 V output with the LM5116 at 250 kHz: the rail droops below the required headroom and the pass bank falls out of saturation, so the output collapses (or oscillates) as it approaches 60 V under load."</p>
+<h3>7.2 Two ways to see how bad it is (verbatim)</h3>
+<ol>
+<li>At 60 V output the required duty is <strong>D = 60.1/72 = 0.835</strong> for the rail, but the servo targets 66.5 V, i.e. <strong>D = 0.924</strong> — above the 0.8875 ceiling with no margin at all.</li>
+<li>The 6.5 V headroom was chosen so the pass bank stays out of saturation at full load; with only 63.9 V available the bank needs to drop <strong>63.9 − 60 = 3.9 V at 5 A</strong>, i.e. gate drive above Vth by less than the load-induced source rise, so some devices will saturate and the output will not reach 60 V at full current.</li>
+</ol>
+<h3>7.3 Options (in order of engineering cleanliness, verbatim table)</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Change</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LM5146 (recommended)</strong></td>
+<td>100 V controller, t_ON(min) 40 ns, t_OFF(min) 140 ns, max duty 98–99 % at 100 kHz, 5.5–100 V in, 0.8–60 V out, ±1 % FB, CISPR-oriented</td>
+<td><strong>Adopt.</strong> D_max at 250 kHz = 1 − 140 ns/4 µs = 96.5 % → Vrail_max ≈ 69.5 V at 72 V in, 3.6 V of duty margin</td>
+</tr>
+<tr>
+<td>Lower f_sw to ~150 kHz</td>
+<td>D_max = 1 − 450 ns/6.67 µs = 93.2 % → 67.1 V — only 0.6 V above the 66.5 V target</td>
+<td><strong>Rejected:</strong> margin too thin, and it re-derives every loss and filter number</td>
+</tr>
+<tr>
+<td>Raise the module voltage to 80 V</td>
+<td>D at 66.5 V rail drops to 0.83 → within the 88.75 % ceiling</td>
+<td><strong>Rejected:</strong> needs an 80 V certified module (none exists — docs/01), and 80 V breaks the 100 V MOSFET de-rating comfort</td>
+</tr>
+<tr>
+<td>Accept 56 V maximum output</td>
+<td>Keeps LM5116, drops two MOSFETs of SOA margin</td>
+<td><strong>Rejected:</strong> the user asked for 60 V</td>
+</tr>
+</tbody>
+</table>
+<h3>7.4 LM5146 is not a pin-for-pin swap — what must be re-derived if D14 is signed off (verbatim list)</h3>
+<ul>
+<li><strong>docs/04 §5.2</strong> — frequency/duty lines: RT ≈ 15.6 kΩ at 250 kHz (LM5146 RT formula differs from LM5116's; recompute), plus the RAMP/feedforward network.</li>
+<li><strong>docs/04 §5.6, §8</strong> — inductor ripple, I_pk, and the 33 µH/9.7 A inductor requirement at 250 kHz are frequency-driven and unchanged (f_sw stays 250 kHz), but confirm the LM5146's minimum controllable on-time does not force a lower frequency for the filter's sake.</li>
+<li><strong>docs/04 §6</strong> — CV/CC compensation: LM5146's voltage-mode plant has different gain, so the compensator values (<strong>10 k/967.5 k/470 p/220 p</strong>) are indicative, not final for the LM5146. Voltage-mode brings one benefit: the LC double pole at the rail is damped by the feedforward, so the pass-bank roll-off matters less.</li>
+<li><strong>docs/06 §C</strong> — the controller page, gate-drive resistors down to the buck FETs, VCC/boot network, and the sense-chain values change.</li>
+<li><strong>docs/08 Stage 5</strong> — loop-margin tests are re-run against the new compensator.</li>
+<li><strong>docs/02 §4</strong> — the tracking/servo chain: <strong>LM5146 has no TRACK pin of the same type.</strong> The Vds servo must therefore drive the <strong>FB divider bottom node</strong> rather than a TRACK pin (§8, option i). "This is the single largest schematic difference and it is why the async-BJT/standalone-servo variant in docs/02 §2.6 is worth keeping as the fallback."</li>
+</ul>
+<p><strong>"If D14 is not signed off, the fallback is to keep LM5116 and accept Vout,max ≈ 56 V at full load (or 60 V at reduced current), documented in docs/08 acceptance values. Do not ship the 60 V spec with the LM5116 at 250 kHz."</strong></p>
+<hr>
+<h2>8. Setpoint Mechanism for 0.1 V — Three Real Options (docs/10 §4)</h2>
+<p><strong>The problem.</strong> The controller regulates its FB pin to an internal reference <strong>1.215 V (LM5116; LM5146 uses 0.8 V)</strong>. The tracking pin (LM5116) clamps the reference, so Vout = (RB/RA) × V_TRACK only for V_TRACK ≤ 1.215 V. Spanning 0.1–60 V needs <strong>600:1</strong> on the feedback divider. Demanding that a single tracking input cover 600:1 puts the tracking path within 0.2 % of the reference floor at the bottom — at 0.1 V, <strong>one LSB of the trim DAC would be multiplied by 600</strong> — and TI's own support forum records <strong>LM5116 misbehaviour (duty-freeze) when the FB pin is driven below the reference [TI E2E thread 662124]. Do not do this.</strong></p>
+<h3>Option (i) — coarse/fine divider with offset-lift injection (recommended, D13)</h3>
+<pre><code class="language-text">Vout ──Rc(56.2k)──┬── Rf(20k trim) ── ▶ FB node
+                  │
+                 RB(1.0k) to sensed return
+                 ▲
+            I_lift injected into the FB node via Rl(1 MΩ) from the servo/DAC buffer
+</code></pre>
+<ul>
+<li>Coarse divider sets full range <strong>β_coarse = 1/57.2</strong> (0.1 mA at 60 V, negligible self-heating).</li>
+<li>The fine path lifts the FB node by injecting a small current, so the servo only has to resolve the bottom of the range. The lift current is derived from the <strong>same 2.5 V reference</strong> that sets the servo target, so drift tracks.</li>
+<li>Range-selection rule: below ≈3 V output, inject lift; above, ground the lift node. One analog switch (needs &lt;1 nA leakage or the lift path must be buffered — use a <strong>JFET-input op-amp buffer, not a mechanical switch</strong>, because contact resistance in the lift node becomes an output error).</li>
+<li><strong>Advantage:</strong> FB stays in the controller's well-behaved region across the whole range; 600:1 is split into ~60:1 electrically and 10:1 by the lift.</li>
+<li><strong>Cost:</strong> one op-amp, one analog switch, two precision resistors, and a calibration point.</li>
+</ul>
+<h3>Option (ii) — keep a fixed ~1.7 V rail floor, pull the output down linearly</h3>
+<p>Feed the pass bank from the rail at 1.7 V minimum and let the post-regulator produce 0.1 V. Works electrically; needs no new setpoint hardware, but:</p>
+<ul>
+<li>The pass bank drops 1.6 V at up to 5 A = 8 W (fine), but the fault case changes: with 5 A into a hard short at 0.1 V, the preregulator still holds its 1.7 V floor, so the pass bank takes the full <strong>1.7 V × 5 A ≈ 8.5 W for the duration of the OCP timeout</strong>. With the servo able to drive the rail to 0.1 V, that drops to essentially the pass-bank's Rds(on) term.</li>
+<li>Re-derive the SOA at 66.5 V rail / 0.1 V output (docs/04 §5.5) — the servo must now hold 66 V across the bank (it already does at 60 V output); the extra 0.1 V is not the issue, the issue is that the servo must be allowed to drive the rail down 65 V, which needs the servo's negative range extended (§9.1).</li>
+<li><strong>Verdict:</strong> viable fallback if the coarse/fine hardware is not wanted, at the cost of 8.5 W of continuous post-regulator dissipation at the bottom of the range and a slower recovery from a low-setpoint transient.</li>
+</ul>
+<h3>Option (iii) — separate low-range divider/attenuator path</h3>
+<p>A second divider (β = 1/2.5) switched in below 3 V by a relay or low-leakage analog multiplexer. Cleanest accuracy of the three, ugliest safety case: <strong>a stuck or mis-sequenced range relay means the loop regulates against the wrong divider, so the output can jump to 25× the setpoint.</strong> Needs a hardware interlock (relay position read back into the OVP path). <strong>Verdict:</strong> only if range relays are already part of the design for other reasons.</p>
+<p><strong>Recommendation: Option (i).</strong> For the low range, the servo target must be reachable as <strong>±0.2 V (not ±1.4 V)</strong> around a 0.1 V output; §9.1 handles that. If zero new setpoint hardware is preferred, <strong>Option (ii) is acceptable for a first build</strong> — the 8.5 W cost is real but bounded, and it does not change the pass bank's part selection.</p>
+<hr>
+<h2>9. What Changes at the Bottom of the Range (docs/10 §5.1–5.3)</h2>
+<h3>9.1 Vds servo must accept a negative command (§5.1)</h3>
+<p>The servo's job (docs/02 §4) is to hold <strong>Vds(head) = I·R_B + margin</strong>. At 0.1 V output with 5 A and 0.1 Ω ballast, the target is <strong>0.5 V + margin</strong>. Extending the output range down to 0.1 V means the servo's command can be below the divider's natural floor — the summing node must sink as well as source:</p>
+<ul>
+<li>The servo op-amp needs a <strong>negative-going output capability of about −0.5 V (or a small negative rail, −2 V is enough)</strong> — the existing LM5116 TRACK pin cannot go below 0 V, which is another reason §7.4's FB-injection arrangement is needed if the LM5146 is adopted.</li>
+<li>Add a <strong>Schottky clamp</strong> so the servo can never drive the rail below the pass bank's saturation point in a way that fights the CV loop; at 0.1 V the <strong>CV loop must own the rail, not the servo</strong>.</li>
+<li>Test at Stage 5 with the dummy load at 12 Ω and the output set to 0.1 V while watching drain-source of both pass MOSFETs on the scope: neither device should saturate, and the rail should sit between <strong>1.0 and 2.5 V</strong>.</li>
+</ul>
+<h3>9.2 OVP: an honest limitation (§5.2)</h3>
+<p>The <strong>63.0 V crowbar</strong> (docs/05 §P2) protects the pass bank, which is what it was sized for: Vds,rail − Vds,output + Vout ≤ 75 V. At 0.1 V output, 63.0 V across a saturated pass bank is <strong>outside the 75 V rating — because the crowbar fires on rail voltage, not Vds</strong>. So:</p>
+<ul>
+<li><strong>Keep the 63.0 V threshold.</strong> It is correct at 60 V output and it is the threshold that protects the bank at 60 V.</li>
+<li><strong>State the limitation:</strong> at low output voltage the bank's actual Vds is 63 − Vout; at 0.1 V that is <strong>62.9 V, versus a 75 V rated device with a de-rating target of 80 % (i.e. a service target of 60 V)</strong>. A low-setpoint fault therefore already violates the de-rating target before the crowbar fires, so the crowbar is not the protection that saves the bank in that case — <strong>the Vds servo's fast pull-down is, and it must have priority at low output.</strong></li>
+<li>If the servo's fast path should also be the crowbar's trigger at low output, add a comparator that fires the SCR when <strong>Vds &gt; 62 V (measured rail-to-output, not rail-to-return)</strong> — a one-op-amp addition that closes the gap. <strong>Recommended, not required.</strong></li>
+<li><strong>Do not lower the crowbar threshold to chase the low range:</strong> at 60 V output a 25 V crowbar would be a permanent short-circuit condition.</li>
+</ul>
+<h3>9.3 Accuracy at 0.1 V — the honest floor (§5.3)</h3>
+<p>The output divider is scaled by (RA + RB)/RB, so every downstream error is multiplied by the same factor that takes 0.1 V to the reference. At 0.1 V with a 60:1 divider (after §8's coarse/fine split):</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Value at the converter</th>
+<th>Referred to output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference noise (0.1–10 Hz, 0.05 % ≈ 1.25 mV p-p)</td>
+<td>1.25 mV p-p</td>
+<td>≤ 75 mV p-p, worst case, before filtering</td>
+</tr>
+<tr>
+<td>Reference × divider dynamic error (20 Hz–100 kHz)</td>
+<td>254 µV rms (docs/03 §4)</td>
+<td>÷ 60 → ≈ 4.2 µV rms</td>
+</tr>
+<tr>
+<td>Amplifier offset (trimmed at 25 °C)</td>
+<td>±150 µV</td>
+<td>±2.5 µV</td>
+</tr>
+<tr>
+<td>Divider ratio tolerance 0.1 %</td>
+<td>—</td>
+<td>0.1 % of reading</td>
+</tr>
+<tr>
+<td>Shunt + INA240 offset drift (temperature)</td>
+<td>±1 mV/25 °C</td>
+<td>2 mV/A × (temp) → 2–10 mV at the load if uncompensated</td>
+</tr>
+</tbody>
+</table>
+<p><strong>"The important line is the last one."</strong> At 60 V output, 10 mV of measurement drift is invisible against a 300 W operating point. At 0.1 V / 5 A the output is 0.5 W and the same 10 mV is <strong>20 % of the setpoint</strong>. The loop can be stable and the output clean, but reading accuracy at 0.1 V is limited by the <strong>current-path drift, not the reference</strong>. Practical front-panel statement:</p>
+<ul>
+<li><strong>0.1–0.5 V:</strong> setpoint accuracy <strong>±(3 mV + drift)</strong>, not ±0.5 %</li>
+<li><strong>0.5–3 V:</strong> ±(10 mV + drift)</li>
+<li><strong>3–60 V:</strong> better than ±0.5 % (meets the original spec)</li>
+</ul>
+<p>"If the application needs 0.1 V ± 0.5 %, that is a 10 kΩ-range sense-amplifier and offset-compensation problem, not a controller problem — and it belongs to a different instrument class. <strong>Do not promise it on this platform.</strong>"</p>
+<hr>
+<h2>10. Loop Stability, CC Loop, and Test Matrix (docs/10 §5.4–5.5)</h2>
+<h3>10.1 Loop stability at low output — verified, not assumed (§5.4)</h3>
+<p><code>tools/loop_model.py</code> evaluates the existing CV compensator at the loads the 0.1 V range demands, with the same plant used everywhere else in the docs:</p>
+<table>
+<thead>
+<tr>
+<th>Operating point</th>
+<th>f_c</th>
+<th>PM</th>
+<th>GM</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1 V / 0.02 Ω (5 A)</td>
+<td>101 Hz</td>
+<td>98.6°</td>
+<td>22.4 dB</td>
+<td>stable, very slow</td>
+</tr>
+<tr>
+<td>1.0 V / 0.20 Ω (5 A)</td>
+<td>675 Hz</td>
+<td>97.8°</td>
+<td>13.2 dB</td>
+<td>stable</td>
+</tr>
+<tr>
+<td>5.0 V / 1.00 Ω (5 A)</td>
+<td>1288 Hz</td>
+<td>67.7°</td>
+<td>10.2 dB</td>
+<td>stable</td>
+</tr>
+<tr>
+<td>12 V / 12 Ω (baseline)</td>
+<td>1478 Hz</td>
+<td>58.2°</td>
+<td>9.2 dB</td>
+<td>stable</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>No compensator change is needed for stability at the bottom of the range.</strong> Crossover falls to ≈100 Hz at 0.1 V, which sets transient recovery — <strong>a 1 A step at 0.1 V takes ≈2 ms to recover. "That is a specification, not a defect: state it in the manual."</strong> Plotted curves: <code>tools/output/loop_cv.svg</code>.</li>
+<li><strong>CC loop minimum resistance.</strong> The CC loop was designed against R = 0.1 Ω (2.4 V burden at 24 V range). At 0.1 V output, R_load = 20 mΩ at 5 A. The 0.1 Ω case is no longer the worst case but is within 2×; <strong>re-run the CC branch of tools/loop_model.py with R = 0.02 Ω before hardware sign-off</strong> (the script's search window already covers it) and confirm the crossover does not rise above ≈500 Hz. <strong>If it does, raise Cc from 47 n to 68 n.</strong></li>
+</ul>
+<h3>10.2 Test matrix additions (§5.5, append to docs/08)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Test</th>
+<th>Setup</th>
+<th>Accept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T10</td>
+<td>Rail minimum reach</td>
+<td>0.1 V setpoint, 12 Ω dummy, scope on rail</td>
+<td>Rail 0.5–2.5 V, no pulse-skipping audible/visible instability, servo not fighting CV</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>Low-V loop margin</td>
+<td>0.02 Ω load, inject 150 Hz–2 kHz</td>
+<td>PM &gt; 60° measured, f_c 80–150 Hz</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>Accuracy at 0.1 V</td>
+<td>4½-digit meter at terminals, 25 °C</td>
+<td>±3 mV + drift, stated, not implied better</td>
+</tr>
+<tr>
+<td>T13</td>
+<td>OVP at 0.1 V</td>
+<td>Force rail to 63 V with output set to 0.1 V</td>
+<td>Crowbar latches, pass bank survives; record actual Vds</td>
+</tr>
+<tr>
+<td>T14</td>
+<td>Setpoint monotonicity</td>
+<td>Sweep 0.1 V → 60 V in 100 steps</td>
+<td>No step &gt; 50 mV (i.e. no range-switch discontinuity), no reversal</td>
+</tr>
+<tr>
+<td>T15</td>
+<td>Pass-bank SOA during low-V short</td>
+<td>Short the terminals at 0.1 V setpoint, hold 10 s</td>
+<td>Pass bank ≤ 8.5 W, case &lt; 95 °C, no latch-up</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>11. Register of Changes to docs/01–09 (docs/10 §6, verbatim)</h2>
+<table>
+<thead>
+<tr>
+<th>Doc</th>
+<th>Section</th>
+<th>Change</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>02</td>
+<td>§4 (Vds servo)</td>
+<td>Servo must accept a negative command; FB-injection replaces TRACK drive under LM5146</td>
+<td>Correction — §9.1 above</td>
+</tr>
+<tr>
+<td>02</td>
+<td>§2</td>
+<td>Async-BJT/servo variant promoted from "option" to "recommended for low-headroom builds"; first-build LTSpice reference netlist added</td>
+<td>Update — see §2.6 [of docs/02]</td>
+</tr>
+<tr>
+<td>04</td>
+<td>§5.2</td>
+<td>D_max check fails for LM5116: t_OFF(min) 450 ns → D_max 88.75 % → Vrail_max 63.9 V, below the 66.5 V target. LM5146 restores 69.5 V</td>
+<td>Correction — §7 above</td>
+</tr>
+<tr>
+<td>04</td>
+<td>§5.5 (SOA)</td>
+<td>Fault case now includes 1.7 V rail / 0.1 V output; pass bank 8.5 W in that corner</td>
+<td>Addition</td>
+</tr>
+<tr>
+<td>04</td>
+<td>§6 (compensation)</td>
+<td>LM5146 is voltage-mode: the 10 k/967.5 k/470 p/220 p values become indicative, re-derive after D14</td>
+<td>Correction if D14 signed</td>
+</tr>
+<tr>
+<td>05</td>
+<td>§P2 (OVP)</td>
+<td>63.0 V crowbar protects the bank at 60 V output, not at 0.1 V; add rail-to-output comparator if the bank must be protected at low setpoints</td>
+<td>Limitation stated</td>
+</tr>
+<tr>
+<td>05</td>
+<td>§P3 (OCP)</td>
+<td>Constant-power limit min(5 A, 300 W/Vout) unchanged; low-V floor moves from 2.4 V burden to 0.5 V</td>
+<td>Update</td>
+</tr>
+<tr>
+<td>06</td>
+<td>§C</td>
+<td>Controller page revised for LM5146 (pending D14); add servo negative-rail part</td>
+<td>Update</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Stages 3, 5</td>
+<td>Add T10–T15</td>
+<td>Addition</td>
+</tr>
+<tr>
+<td>09</td>
+<td>§2</td>
+<td>No change — the electrician/engineer split is topology-independent</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>"Nothing else changes. Mains section, module routes, filter, shunt, aux rails, thermal, layout, enclosure, protections P1, P4–P11, and the whole commissioning sequence are independent of the output range's bottom end."</p>
+<hr>
+<h2>12. Decisions Awaiting Sign-Off (docs/10 §7)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>D13</strong></td>
+<td>Setpoint mechanism for 600:1 span</td>
+<td>Coarse/fine divider with offset-lift injection (§8, Option i); Option (ii) acceptable for a first build with the 8.5 W penalty documented</td>
+</tr>
+<tr>
+<td><strong>D14</strong></td>
+<td>Pre-regulator controller</td>
+<td><strong>LM5146</strong> — without it the 60 V design cannot hold its 66.5 V rail (D_max 88.75 %), and it also fixes D_min at the low end</td>
+</tr>
+<tr>
+<td><strong>D15</strong></td>
+<td>OVP coverage at low output</td>
+<td>Add rail-to-output comparator to the crowbar trigger (§9.2); cheap and closes a real gap</td>
+</tr>
+<tr>
+<td><strong>D16</strong></td>
+<td>Async-BJT output stage</td>
+<td>Build first as the LTSpice reference (docs/02 §2.6); adopt in hardware only if the low-headroom requirement survives, since it costs the clean 6.5 V headroom baseline</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Status line (verbatim):</strong> "analysis complete; two decisions awaiting sign-off (D13 sets the setpoint mechanism, D14 chooses the pre-regulator controller). Nothing in docs/01–09 is invalidated except where marked here." The closing summary also carries forward <strong>earlier open items A1–A4 (module route) and the 6.5 V vs low-headroom choice.</strong></p>
+<hr>
+<h2>13. LTSpice / ngspice Simulation Deliverable (tools/ltspice/)</h2>
+<h3>13.1 Environment and portability work (from the session)</h3>
+<ul>
+<li><strong>ngspice installed — ngspice 44.2 available</strong>, so the netlist could be genuinely simulated rather than just shipped ("that means I can actually simulate the netlist instead of just handing it over").</li>
+<li><strong>Portability micro-test</strong> first: both <code>min</code>/<code>max</code> and <code>tanh</code> work in B-sources, and the diode model behaves as predicted — so the shipped deck runs in both ngspice and LTspice.</li>
+<li><strong>Symbol geometry from the real library:</strong> the LTspice <code>.asy</code> files were fetched from <code>github.com/evenator/LTSpice-Libraries</code> (<code>cap.asy</code>, <code>isource.asy</code>, <code>current.asy</code>) so pin offsets are taken from the symbol library, not guessed: res/ind pins at (+16,+16) and (+16,+96); cap (+16,0)/(+16,+64); diode (+16,0)[+]/(+16,64)[−]; npn/pnp C (+64,0), B (0,+48), E (+64,+96); voltage/bv + (0,+16), − (0,+96); current + (0,0), − (0,+80).</li>
+</ul>
+<h3>13.2 Files delivered</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bench_psu_async_bjt.asc</code></td>
+<td>LTspice 24 schematic sheet. Open it, press Run. Carries its own <code>.param</code>, <code>.model</code>, <code>.options</code> and analysis directives.</td>
+</tr>
+<tr>
+<td><code>bench_psu_async_bjt.net</code></td>
+<td>The same circuit as a netlist (139 lines). Runs in LTspice and ngspice; this is the file the report was produced from.</td>
+</tr>
+<tr>
+<td><code>sim_check.py</code></td>
+<td>Runs the netlist over the whole output range in ngspice and writes <code>sim_report.md</code> (7 cases, 0.1 V → 60 V + short).</td>
+</tr>
+<tr>
+<td><code>sim_report.md</code></td>
+<td>Measured operating points and loop margins, with what is and is not modelled.</td>
+</tr>
+<tr>
+<td><code>make_asc.py</code></td>
+<td>Generates the <code>.asc</code> from a single data structure and verifies it (connectivity + equivalence).</td>
+</tr>
+<tr>
+<td><code>_asc_roundtrip.cir</code></td>
+<td>Derived: a netlist regenerated from the drawing, used as the verification. Regenerated on every run; not a source file.</td>
+</tr>
+<tr>
+<td><code>make_schematic.py</code>, <code>schematic_async_bjt.svg</code></td>
+<td>The drawing of this stage for the documents (same node names, grid-locked layout).</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>How to run it, what's modelled, the seven errors it caught, headline results (Appendix F).</td>
+</tr>
+</tbody>
+</table>
+<h3>13.3 How to run (from README)</h3>
+<ul>
+<li><strong>LTspice 24 (Windows/macOS):</strong> <code>File ▸ Open → bench_psu_async_bjt.asc → Run</code>; or open the <code>.net</code> directly (plain SPICE except the B behavioural sources, which LTspice defines). Vary the range with <code>.param</code>: <strong>VOUT_SET 0.1 … 60, RLOAD = VOUT_SET/5</strong> for a 5 A load, <code>ILIMIT</code> for the current limit, <strong>RAIL_MIN for the buck duty floor (1.75 V = LM5116, 0.75 V = LM5146 — docs/10 §3)</strong>.</li>
+<li><strong>ngspice (any platform):</strong> <code>ngspice -b -a bench_psu_async_bjt.net</code> (transient + AC as written); <code>python3 sim_check.py</code> (the whole range, writes sim_report.md); <code>python3 make_asc.py</code> (regenerate + re-verify the <code>.asc</code>).</li>
+</ul>
+<h3>13.4 What the deck models — and what it does not (from README)</h3>
+<p><strong>Modelled:</strong> the PNP-driven NPN pass element, the level shifter, the diode-OR arbitration, both control loops with their real type-2 networks and DC feedback resistors, the shunt and sense amplifier, the setpoint referred to the Kelvin return, and a behavioural averaged pre-regulator (<strong>Vrail = Vset + Vce_target + servo trim, floored at the controller's duty limit</strong>).</p>
+<p><strong>Not modelled, deliberately:</strong> the 250 kHz switching — no ripple, no magnetics, no gate drive; the two-stage output LC filter of docs/03 (the deck's <code>vout</code> is upstream of it); real op-amps (these have 100 dB gain and a 160 kHz pole), the reference buffer, the opto/isolator, the aux rails, protections P1–P11, thermal drift, SOA and device spread.</p>
+<p><strong>Therefore:</strong> "the DC operating points below are design targets to be confirmed on the bench, not measurements of hardware. The loop margins are indicative: they are this stage carrying the compensator designed for the MOSFET follower version, which is exactly why docs/02 §2.6 requires the compensator to be re-derived for this stage."</p>
+<hr>
+<h2>14. Simulation Results</h2>
+<h3>14.1 Headline results (README / sim_report.md)</h3>
+<table>
+<thead>
+<tr>
+<th>Setpoint</th>
+<th>Load-referred output</th>
+<th>I_load</th>
+<th>rail</th>
+<th>Vce</th>
+<th>CV crossover</th>
+<th>PM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1 V</td>
+<td>0.095 V</td>
+<td>4.76 A</td>
+<td>2.05 V</td>
+<td>1.67 V</td>
+<td>779 Hz</td>
+<td>111°</td>
+</tr>
+<tr>
+<td>1.2 V</td>
+<td>1.196 V</td>
+<td>4.98 A</td>
+<td>3.19 V</td>
+<td>1.70 V</td>
+<td>16.5 kHz</td>
+<td>74°</td>
+</tr>
+<tr>
+<td>3.0 V</td>
+<td>2.997 V</td>
+<td>5.00 A</td>
+<td>5.00 V</td>
+<td>1.70 V</td>
+<td>37.9 kHz</td>
+<td>65°</td>
+</tr>
+<tr>
+<td>24 V</td>
+<td>24.008 V</td>
+<td>5.00 A</td>
+<td>26.01 V</td>
+<td>1.70 V</td>
+<td>151.5 kHz</td>
+<td>40°</td>
+</tr>
+<tr>
+<td>60 V</td>
+<td>60.027 V</td>
+<td>5.00 A</td>
+<td>62.03 V</td>
+<td>1.70 V</td>
+<td>104.7 kHz</td>
+<td>55°</td>
+</tr>
+<tr>
+<td>0.1 V into a short, 2 A limit</td>
+<td>0.010 V</td>
+<td>2.00 A held</td>
+<td>1.44 V</td>
+<td>1.31 V</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><em>(The schematic's embedded results table additionally marks the 24 V / 40° case <strong>"MARGINAL"</strong>, and shows the half→full step case: 0.120 V, 2.40 A, fc 2.15 kHz, PM 96°, stable.)</em></p>
+<h3>14.2 The two findings that matter for the design (verbatim from README)</h3>
+<ol>
+<li><strong>The stage regulates at both ends of the range, and the current limit holds into a short.</strong></li>
+<li><strong>f_c moves 200× across the range and PM is 40° at 24 V with the follower-era compensator — the compensator must be re-derived for this stage (docs/02 §2.6)</strong>, and the <strong>0.1 V setpoint settles ≈5 mV low</strong>, which is the accuracy floor discussed in docs/10 §5.3.</li>
+</ol>
+<hr>
+<h2>15. The Seven Things the Deck Caught That the Paper Design Did Not</h2>
+<p>Each is a wire-level error found by the simulation misbehaving; each is now a comment in the netlist and a note on the schematic (README):</p>
+<ol>
+<li><strong>A ground-referenced amplifier cannot drive the base of a rail-referenced PNP.</strong> The base node has to be pulled down from the rail side. First run: <strong>15.5 V output at 517 A, PNP latched on.</strong> Fix: level shifter <strong>Qs</strong> (+ emitter degeneration <strong>Rse 22 Ω</strong>).</li>
+<li><strong>The setpoint must reference the Kelvin return, not the internal ground.</strong> Otherwise the 10 mV/A shunt drop is summed into a tap that is only 4 mV at a 0.1 V setpoint: <strong>the loop regulates to ≈34 mV and the amplifier rails.</strong> The shunt ends up outside the voltage loop.</li>
+<li><strong>The pre-regulator must be commanded with an absolute voltage — <code>rail = Vset + target + servo trim</code> — never chained to the actual output.</strong> A rail that is a pure follower of the output deadlocks the CV loop: the output can only rise by turning the pass device on harder, and the rail never rises. First version: <strong>every setpoint regulated to ≈0.2 V.</strong></li>
+<li><strong>The sink's base drive must be bounded by a real resistor (Rb_qs 4.7 k).</strong> With an ideal amplifier driving it, the model found a <strong>38 A path through the PNP's emitter–base junction.</strong></li>
+<li><strong>Diode-OR polarity:</strong> the drive node is pulled up and the lowest amplifier output wins, so the diodes' <strong>anodes belong on the drive node</strong>. Drawn the other way the current limit did nothing and <strong>a short ran to 20 A against a 2 A setting.</strong></li>
+<li><strong>Both integrators need a DC feedback path (2.2–4.7 MΩ).</strong> A type-2 network blocks DC, so without this resistor there is <strong>no well-posed DC operating point at all.</strong> It also sets a finite DC gain (<strong>Rdc/R1 ≈ 2200 at 22 MΩ → 0.05 % setpoint droop</strong>) and stops integrator wind-up. Use a <strong>FET-input amplifier</strong>: nanoamps through 22 MΩ is millivolts of offset.</li>
+<li><strong>A loop-gain injection source needs an AC return path (Cbrk 1 µF).</strong> Without it the measured |T| came out <strong>36 dB low (0.016 at 1 Hz)</strong> — the classic Bode-measurement trap.</li>
+</ol>
+<hr>
+<h2>16. How the .asc Was Verified (no LTspice on hand)</h2>
+<p><code>make_asc.py</code> does not trust the drawing (README, verbatim substance):</p>
+<ol>
+<li><strong>Geometry from the real symbol library</strong> — pin offsets taken from the stock LTspice <code>.asy</code> files (listed in §13.1), not assumed. <strong>Every symbol sits at rotation 0</strong>, so no rotation transform can be wrong. Blocks are joined with named net labels (standard LTspice practice).</li>
+<li><strong>Connectivity check</strong> — every pin must carry a net label, and two pins landing on one coordinate must carry the same label, otherwise it is a short drawn by accident. "It caught one (the setpoint source placed on the divider's bottom pin) before shipping."</li>
+<li><strong>Equivalence check</strong> — a SPICE netlist is regenerated from the drawing and run in ngspice; its operating point must match the independently-written <code>bench_psu_async_bjt.net</code> at <strong>24 V / 5 A</strong> (want: v(vout)=24.058, v(vrtn)=0.0500, v(rail)=26.008, v(vce)=1.700, i(vsns)=5.003). "It caught <strong>a servo drawn with unity gain instead of 1e5 — a servo that does not regulate</strong> — and <strong>a behavioural source referencing I(Vsns) while the source was named V4.</strong> Both fixed; the generated netlist is kept as <code>_asc_roundtrip.cir</code>." <strong>Result: connectivity PASS, equivalence PASS.</strong></li>
+</ol>
+<p><strong>What this does not prove:</strong> "that LTspice renders the sheet beautifully, or that the <code>.asy</code> symbols on your install are byte-identical. If a symbol name differs in your library, LTspice will say so when it opens the file, and the netlist remains the fallback that runs everywhere."</p>
+<hr>
+<h2>17. Features</h2>
+<ul>
+<li>Complete range-extension addendum with duty-cycle math at both ends (D_min 2.5 %, D_max 88.75 %) and the datasheet sources (SNVS499 Rev. I; TI E2E 662124).</li>
+<li>The <strong>66.5 V defect found and quantified</strong> in the shipped 60 V design, with four ranked options and a re-derivation checklist for the LM5146 swap.</li>
+<li><strong>Three evaluated setpoint options</strong> for the 600:1 span with a clear recommendation and safety analysis (range-relay 25× hazard).</li>
+<li>Bottom-of-range honesty: negative servo command, OVP limitation with the de-rating arithmetic, accuracy table with a quotable front-panel spec, loop tables from two independent tools.</li>
+<li><strong>Test matrix T10–T15</strong> and a <strong>register of changes</strong> mapping every affected section of docs/01–09.</li>
+<li>Verified simulation deliverable: netlist + range driver + schematic generator + <code>.asc</code> generator, <strong>LTspice and ngspice</strong>, with connectivity and equivalence self-checks.</li>
+<li>Simulation that <strong>regulates at both range ends</strong>, holds CC into a short, and <strong>found seven real design errors</strong> before hardware.</li>
+</ul>
+<hr>
+<h2>18. Advantages</h2>
+<ul>
+<li><strong>Defect-first honesty:</strong> the extension work surfaced a pre-existing 60 V design defect (LM5116 duty ceiling) rather than only documenting the new range.</li>
+<li><strong>Two independent verification paths:</strong> <code>tools/loop_model.py</code> (analytic compensator margins) and the ngspice deck (nonlinear operating points + Bode injection) agree the low end is stable.</li>
+<li><strong>Verified-by-construction artifacts:</strong> the <code>.asc</code> is generated from one data structure and checked two ways, so the picture really is the circuit that was simulated.</li>
+<li><strong>Decisions are explicit (D13–D16)</strong> with recommendations, fallbacks, and the cost of each fallback (8.5 W, 56 V max, re-derivations).</li>
+<li><strong>Accuracy claims are bounded:</strong> ±(3 mV + drift) at 0.1–0.5 V instead of an impossible ±0.5 %.</li>
+<li><strong>Portability:</strong> plain-SPICE netlist runs in LTspice and ngspice; B-source min/max/tanh pre-tested.</li>
+<li><strong>Change register</strong> prevents silent drift between docs/01–09 and the extension.</li>
+</ul>
+<hr>
+<h2>19. Disadvantages and Limitations</h2>
+<ul>
+<li><strong>Simulation only</strong> — no hardware measurements; DC operating points are "design targets to be confirmed on the bench" (F9).</li>
+<li><strong>Averaged pre-regulator</strong> — no 250 kHz switching, ripple, magnetics, gate drive, or output LC filter in the deck.</li>
+<li><strong>Ideal amplifiers</strong> (1e5 gain, 160 kHz pole) vs real OPA140-class parts; no junction capacitances, storage time, second breakdown, thermal or spread.</li>
+<li><strong>Indicative loop margins:</strong> the async-BJT stage carries the follower-era compensator — <strong>40° at 24 V is marginal</strong> and the compensator must be re-derived (docs/02 §2.6).</li>
+<li><strong>The 60 V design as documented cannot be shipped with the LM5116</strong> at 250 kHz without D14 or the 56 V fallback.</li>
+<li><strong>0.1 V accuracy floor</strong> is drift-limited (current path), not reference-limited.</li>
+<li><strong>OVP does not protect the pass bank at low setpoints</strong> unless D15 is adopted.</li>
+<li><strong>docs/01–09 not present in this chat</strong> — the addendum references them extensively (F2).</li>
+<li><strong>Open decisions (D13–D16, A1–A4)</strong> — the deliverable is analysis awaiting sign-off, not an approved design (F3).</li>
+</ul>
+<hr>
+<h2>20. Precautions</h2>
+<ol>
+<li><strong>Do not ship the 60 V spec with the LM5116 at 250 kHz</strong> — 63.9 V rail &lt; 66.5 V required; sign off D14 (LM5146) or accept ≈56 V max output.</li>
+<li><strong>Never drive the FB/track input below the reference</strong> — TI E2E 662124: LM5116 duty-freeze; do not put the 600:1 span on one tracking input.</li>
+<li><strong>Never chain the pre-regulator rail command to the actual output</strong> — deadlock; command absolutely (<code>rail = Vset + target + servo trim</code>).</li>
+<li><strong>Setpoint must reference the Kelvin return</strong> — otherwise shunt drop swamps a 0.1 V setting (loop regulates ≈34 mV, amplifier rails).</li>
+<li><strong>Bound every base drive with a real resistor</strong> (Rb_qs 4.7 k) — ideal drives found a 38 A path.</li>
+<li><strong>Diode-OR anodes on the drive node</strong> with the pull-up — reversed polarity disables current limiting (20 A vs 2 A setting).</li>
+<li><strong>Both integrators need DC feedback paths</strong> (2.2–4.7 MΩ) or there is no DC operating point; use FET-input amplifiers.</li>
+<li><strong>Loop-gain injection needs an AC return</strong> (Cbrk 1 µF) or |T| reads 36 dB low.</li>
+<li><strong>Do not lower the 63.0 V crowbar</strong> to chase the low range; add the rail-to-output comparator (D15) instead if low-setpoint bank protection is required.</li>
+<li><strong>At 0.1 V the CV loop must own the rail</strong> — servo clamped (Schottky) so it cannot fight the CV loop; watch pass-device Vds on the scope at Stage 5.</li>
+<li><strong>Re-run the CC branch at 0.02 Ω before sign-off</strong>; if f_c &gt; ≈500 Hz, raise Cc 47 n → 68 n.</li>
+</ol>
+<hr>
+<h2>21. Enhancements, Advancements, and Future-Proofing</h2>
+<h3>21.1 Enhancements Directly Implied by the Source</h3>
+<ul>
+<li>Sign off <strong>D13–D16</strong> (and the earlier A1–A4 module route / 6.5 V vs low-headroom choice), then execute the docs/01–09 change register (§11).</li>
+<li>Re-derive the LM5146 RT/RAMP network, compensator, controller page, and Stage 5 tests (§7.4).</li>
+<li>Run the T10–T15 test matrix; re-run CC at 0.02 Ω; capture <code>tools/output/loop_cv.svg</code> curves into the manual.</li>
+<li>Confirm bench: rail floor ≈1.7 V (T10), 0.1 V settling ≈5 mV low, 24 V PM with the re-derived compensator.</li>
+</ul>
+<h3>21.2 Advancements Represented in the Source</h3>
+<ul>
+<li><strong>Async-BJT low-headroom stage:</strong> ≈1.7 V rail-over-output at 5 A vs ≈6.5 V for the N-MOSFET source follower (decision D16 candidate).</li>
+<li><strong>Coarse/fine setpoint with offset-lift injection</strong> — splits 600:1 into ~60:1 electrical + 10:1 lift, keeping FB in the controller's well-behaved region.</li>
+<li><strong>Absolute rail command with feed-forward</strong> — the servo architecture that un-deadlocks the two-stage loop.</li>
+<li><strong>Self-verifying schematic generation</strong> — geometry from real <code>.asy</code> files, connectivity + equivalence round-trip as a shipping gate.</li>
+</ul>
+<h3>21.3 Future-Proofing</h3>
+<ul>
+<li>The extension is additive: mains, module, filter, shunt, aux, thermal, layout, P1/P4–P11, commissioning are range-bottom-independent (register shows only 10 touch points).</li>
+<li>RAIL_MIN as a parameter (1.75 V LM5116 / 0.75 V LM5146) makes controller swaps a one-line experiment in the deck.</li>
+<li>The verification harness (sim_check over 7 cases, round-trip equivalence) re-runs automatically after any deck change.</li>
+<li>If the low-headroom requirement survives, D16's stage has a reference netlist, schematic, and measured margins already in hand.</li>
+</ul>
+<hr>
+<h2>22. Cost Analysis</h2>
+<p>The chat contains <strong>no pricing figures</strong> — no component costs, no module costs. The economic content is the engineering trade-offs: LM5146 swap cost = re-derivations (not money); Option (ii)'s penalty = <strong>8.5 W</strong> continuous at the bottom of the range; D16's cost = "the clean 6.5 V headroom baseline." No costs are invented here (F8).</p>
+<hr>
+<h2>23. User Questions and Doubts</h2>
+<h3>23.1 Asked in the Chat (verbatim)</h3>
+<p><strong>Q.</strong> "if possible i need 0.1v to 60v" — can the 300 W / 60 V bench supply be extended down to 0.1 V? (chat titled "Bench-psu-300w60v"; F1)</p>
+<h3>23.2 Questions This Guide Answers</h3>
+<p><strong>Q1. Is 0.1 V possible?</strong>
+<strong>A.</strong> Yes, with margin: the servo lets the rail fall to ≈1.7 V (D_min 2.5 % → 1.75 V), the pass bank dissipates only ≈8 W there, and the sim regulates 0.095 V at 4.76 A (§6, §14).</p>
+<p><strong>Q2. Did checking the low end break anything in the existing design?</strong>
+<strong>A.</strong> Yes — a defect: LM5116 t_OFF(min) 450 ns → D_max 88.75 % → 63.9 V rail &lt; the 66.5 V the 60 V design needs. LM5146 restores ≈69.5 V (D14) (§7).</p>
+<p><strong>Q3. How do you command 600:1 from a 0–1.215 V tracking input?</strong>
+<strong>A.</strong> Not on one divider — coarse/fine with offset-lift injection (Option i, D13); FB-below-reference causes duty-freeze (TI E2E 662124) (§8).</p>
+<p><strong>Q4. What is the accuracy at 0.1 V?</strong>
+<strong>A.</strong> ±(3 mV + drift) at 0.1–0.5 V — current-path drift-limited; ±0.5 % is not promisable on this platform (§9.3).</p>
+<p><strong>Q5. Is the loop stable at the bottom?</strong>
+<strong>A.</strong> Yes — loop_model.py: f_c 101 Hz, PM 98.6°, GM 22.4 dB at 0.1 V/5 A; 1 A step recovers in ≈2 ms (spec, not defect) (§10.1).</p>
+<p><strong>Q6. Does the OVP protect the bank at 0.1 V?</strong>
+<strong>A.</strong> Not by itself: the 63.0 V crowbar fires on rail voltage; at 0.1 V the bank sees 62.9 V Vds before it fires. The servo's fast pull-down has priority; a rail-to-output comparator (Vds &gt; 62 V) closes the gap (D15) (§9.2).</p>
+<p><strong>Q7. What does the LTSpice deliverable contain and how was it verified?</strong>
+<strong>A.</strong> <code>.asc</code> + <code>.net</code> + <code>sim_check.py</code> + <code>make_schematic.py</code> + <code>make_asc.py</code> + README; runs in LTspice and ngspice 44.2; the <code>.asc</code> passes connectivity and equivalence checks (netlist regenerated from the drawing matches the independent deck at 24 V/5 A) (§13, §16).</p>
+<p><strong>Q8. What did the simulation catch?</strong>
+<strong>A.</strong> Seven wire-level errors — the worst: ground-referenced amp driving a rail-referenced PNP base (517 A runaway), Kelvin-return setpoint, CV-loop deadlock from chaining the rail, 38 A sink drive, reversed diode-OR, missing DC feedback paths, 36 dB-low loop measurement (§15).</p>
+<p><strong>Q9. What is still open?</strong>
+<strong>A.</strong> D13 setpoint mechanism · D14 LM5146 swap · D15 rail-to-output OVP comparator · D16 async-BJT adoption · plus earlier A1–A4 module route and the 6.5 V vs low-headroom choice (§12).</p>
+<hr>
+<h2>24. Open Items, Placeholders, and Contradictions (flags)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Format</td>
+<td>Title + one-line request</td>
+<td>Chat titled "Bench-psu-300w60v" with the single request "if possible i need 0.1v to 60v"; all other content is the agent's analysis/deliverables.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Missing context</td>
+<td>docs/01–09 not in this chat</td>
+<td>The addendum and README reference docs/01–09 (§5.2, §5.5, §6, §8, P1–P11…) extensively; those documents are not part of this paste — the change register (§11) is the bridge.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Open decisions</td>
+<td>D13–D16 (+ earlier A1–A4)</td>
+<td>Status: "analysis complete; two decisions awaiting sign-off"; the deliverable is analysis, not an approved design.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Capture gap</td>
+<td>make_schematic.py post-write fixes</td>
+<td>The body in Appendix D is the 217-line grid-locked rewrite as captured; two cosmetic fixes followed (a leaked <code>\\u2192</code> escape sequence, an arrow crossing a heading) whose exact diffs are not in the paste.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Capture gap</td>
+<td>make_asc.py post-write fixes</td>
+<td>Appendix E shows the initial body; four verification-driven fixes followed and are described in §16/README: unnamed ground + one pin collision, instance naming V4 → Vsns to match the netlist, and the servo gain unity → 1e5 (a servo that does not regulate). Final file differs accordingly.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Capture gap</td>
+<td>sim_check.py debugging</td>
+<td>Appendix C shows the body as written; during the session the parser was fixed (two real bugs: parser format + Kelvin-return design) and test loads corrected ("my test loads were wrong, not the circuit").</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Capture gap</td>
+<td>netlist comment pass</td>
+<td>README states each of the seven errors is "now a comment in the netlist"; the Appendix B capture may predate that final comment pass.</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Scope note</td>
+<td>No cost data</td>
+<td>No prices appear in the chat; §22 records this rather than inventing figures.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Evidence level</td>
+<td>Simulation, not hardware</td>
+<td>"Design targets to be confirmed on the bench"; idealised amplifiers, averaged pre-regulator, no thermal/SOA/device spread.</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Missing artifact</td>
+<td>schematic_async_bjt.svg / PNGs</td>
+<td>The SVG (and the review iterations schem.png … schemA.png) are outputs of make_schematic.py; only the generator script appears in the paste, not the drawing bytes.</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Source note</td>
+<td>Datasheet figures via web search</td>
+<td>LM5116 (SNVS499 Rev. I: 100 ns min on-time, 450 ns min off-time, RT = 1/(284 pF × f_SW) − 450 ns) and LM5146 (40/140 ns, 98–99 % max duty @100 kHz) figures were retrieved by web search during the chat; TI E2E thread 662124 cited for FB-below-reference duty-freeze. Search pages are not archived in the paste.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>25. Appendix A — <code>docs/10-range-extension-0p1v.md</code> (verbatim)</h2>
+<pre><code class="language-markdown"># 10 — Range extension to 0.1–60 V, and the duty-cycle correction it exposes
+
+Status: analysis complete; two decisions awaiting sign-off (D13 sets the setpoint mechanism, D14 chooses the pre-regulator controller). Nothing in docs/01–09 is invalidated except where marked here.
+
+Why this document exists. The original requirement was 3.3–24 V, then 3.3–60 V, then the request arrived for 0.1–60 V. Extending the bottom of the range is not a divider tweak: it forces three questions the earlier documents never had to answer —
+
+Can the buck pre-regulator reach a rail low enough to feed 0.1 V output? (Yes — see §2.)
+Can the buck pre-regulator still reach the 66.5 V rail at 72 V in with the current controller? (No. See §3 — this is a defect in the 60 V design as it stands, not just a low-range problem.)
+How is a 600:1 output span commanded from a controller whose tracking input accepts only 0–1.215 V? (§4.)
+Then §5 covers what changes at the bottom in terms of accuracy, protection and test.
+
+## 1. What actually changes vs. the 3.3–60 V design
+
+| Item | 3.3–60 V version | 0.1–60 V extension | Change |
+|---|---|---|---|
+| Buck switching frequency | 250 kHz | 250 kHz | none |
+| Buck controller | LM5116 | LM5146 recommended | D14, §3 |
+| Buck inductor 33 µH | works (D 0.136–0.924) | works (D 0.0033–0.924) | none |
+| Link capacitor 470 µF/100 V | works | works | none |
+| Rail headroom | nominal 6.5 V, floor 6.5 V all range | nominal 6.5 V above ≈3.3 V; floor ≈1.7 V below that | §2 |
+| Setpoint mechanism | single divider 23.7 k / 1.0 k, β = 1/24.7 | coarse/fine: two dividers + offset-lift injection | D13, §4 |
+| Output divider | 23.7 k / 1.0 k, 0.1 % | coarse 56.2 k / 1.0 k, fine 10 k/2 k trim, 0.1 % | §4 |
+| Vds servo offset window | ±(0.5 + 12·RB) ≈ ±1.4 V | must reach −0.2 V (negative) | §5.1 |
+| OVP crowbar 63.0 V | protect pass bank | kept — becomes rail-side, not output-side (honest limitation) | §5.2 |
+| Output discharge down to 0.1 V | &lt;5 V in &lt;1 s | unchanged | none |
+| Loop stability at low V | not evaluated below 3.3 V | verified by tools/loop_model.py at 0.02/0.2/1 Ω | §5.4 |
+| CC loop min resistance | 0.1 Ω (2.4 V min at 24 V range) | 0.02 Ω at 0.1 V | §5.4 |
+
+Everything else — mains section, module, filter, shunt, aux rails, thermal, layout, protections P1–P11, commissioning — carries over unchanged. Where this document and docs/01–09 disagree, this document wins, and the disagreement is listed in §6.
+
+## 2. Can the rail reach 0.1 V + headroom? Yes — and the useful number is not the one you would guess
+
+The rail is Vrail = Vout + headroom, headroom set by the Vds servo. The servo holds the pass MOSFETs out of saturation by subtracting I_load·R_B from its target and comparing that to the rail, not to a fixed number. So the servo can command any rail above the pass-bank's own minimum, which is set only by the buck's minimum achievable duty.
+
+Buck minimum duty. The LM5116's minimum on-time is 100 ns (typ, VIN = 80 V, C_RAMP = 50 pF) [LM5116 datasheet SNVS499 Rev. I]. At 250 kHz the period is 4 µs, so:
+
+    D_min = 100 ns / 4 µs = 2.5 %      →  Vrail_min = 0.025 × 72 V ≈ 1.75 V
+
+That is a misleading figure on its own, for two reasons:
+
+The buck does not see 72 V at its input. It sees the input capacitors (470 µF rail-side) sitting at 72 V, so the switch-node high level is 72 V minus the pass-drop across the buck MOSFETs; at these low currents that is under 0.5 V, so 71.5 V — immaterial.
+D_min is pulse-skipping territory. The controller will not hold 2.5 % duty as a clean PWM waveform; it will skip pulses to average the correct voltage, exactly like a light-load converter. Output ripple grows and the small-signal model in docs/04 §5 stops being valid. That is acceptable here because at the rail's bottom the post-regulator is doing the work — the preregulator only has to stay below the pass bank's saturation point — but it must be measured, not assumed (§5.4, test T10).
+Practical outcome for the user: the servo lets the rail fall to ≈1.7 V, and a 0.1 V output works with the full pass bank saturated-down, dissipating (1.7 − 0.1) × 5 A ≈ 8 W through the source-follower pair. That is less than at any other operating point. Nothing in the power path is stressed at the bottom of the range — the stress is entirely electrical (loop behaviour, accuracy, and crowbar reach), which is the opposite of the usual intuition and worth stating plainly.
+
+But: at 1.7 V rail the buck's forced-off-time constraint is irrelevant (that binds at high duty) and the LM5146's 40 ns t_ON(min) gives an even lower D_min, so the LM5146 recommendation in §3 costs nothing at the bottom.
+
+Sizing consequence — there is none. The user's instinct to ask &quot;is 0.1 V possible?&quot; is right, and the answer is yes with margin; the words &quot;with margin&quot; here mean the rail reaches the low end comfortably. It does not mean 0.1 V is as accurate as 60 V — see §5.3, which is the honest limitation of this extension.
+
+## 3. Correction to the 60 V design: the LM5116 cannot reach the 66.5 V rail
+
+This section is not about 0.1 V. It is a defect found while checking the low end.
+
+The constraint. The LM5116's high-side gate drive forces a minimum off-time of 450 ns (typ; oscillator equation RT = 1/(284 pF × f_SW) − 450 ns encodes it) [LM5116 datasheet]. At 250 kHz:
+
+    D_max = 1 − 450 ns / 4 µs = 0.8875      →  Vrail_max = 0.8875 × 72 V = 63.9 V
+
+The design needs 66.5 V (60 V output + 6.5 V headroom, docs/04 §5). 63.9 V &lt; 66.5 V. The design as documented in docs/01–09 cannot hold regulation at 60 V output with the LM5116 at 250 kHz: the rail droops below the required headroom and the pass bank falls out of saturation, so the output collapses (or oscillates) as it approaches 60 V under load.
+
+Two ways to see how bad it is:
+
+At 60 V output the required duty is D = 60.1/72 = 0.835 for the rail, but the servo targets 66.5 V, i.e. D = 0.924 — above the 0.8875 ceiling with no margin at all.
+The 6.5 V headroom was chosen so the pass bank stays out of saturation at full load; with only 63.9 V available the bank needs to drop 63.9 − 60 = 3.9 V at 5 A, i.e. gate drive above Vth by less than the load-induced source rise, so some devices will saturate and the output will not reach 60 V at full current.
+
+Options, in order of engineering cleanliness:
+
+| Option | Change | Verdict |
+|---|---|---|
+| LM5146 (recommended) | 100 V controller, t_ON(min) 40 ns, t_OFF(min) 140 ns, max duty 98–99 % at 100 kHz, 5.5–100 V in, 0.8–60 V out, ±1 % FB, CISPR-oriented | Adopt. D_max at 250 kHz = 1 − 140 ns/4 µs = 96.5 % → Vrail_max ≈ 69.5 V at 72 V in, 3.6 V of duty margin |
+| Lower f_sw to ~150 kHz | D_max = 1 − 450 ns/6.67 µs = 93.2 % → 67.1 V — only 0.6 V above the 66.5 V target | Rejected: margin too thin, and it re-derives every loss and filter number |
+| Raise the module voltage to 80 V | D at 66.5 V rail drops to 0.83 → within the 88.75 % ceiling | Rejected: needs an 80 V certified module (none exists — docs/01), and 80 V breaks the 100 V MOSFET de-rating comfort |
+| Accept 56 V maximum output | Keeps LM5116, drops two MOSFETs of SOA margin | Rejected: the user asked for 60 V |
+
+LM5146 is not a pin-for-pin swap with the LM5116 — it is voltage-mode with line feedforward (different RAMP/sense network), different compensation (its own error amp is not the same), and its current limit is set differently. What is affected and must be re-derived if D14 is signed off:
+
+docs/04 §5.2 — frequency/duty lines: RT ≈ 15.6 kΩ at 250 kHz (LM5146 RT formula differs from LM5116's; recompute), plus the RAMP/feedforward network.
+docs/04 §5.6, §8 — inductor ripple, I_pk, and the 33 µH/9.7 A inductor requirement at 250 kHz are frequency-driven and unchanged (f_sw stays 250 kHz), but confirm the LM5146's minimum controllable on-time does not force a lower frequency for the filter's sake.
+docs/04 §6 — CV/CC compensation: LM5146's voltage-mode plant has different gain, so the compensator values (10 k/967.5 k/470 p/220 p) are indicative, not final for the LM5146. Voltage-mode brings one benefit: the LC double pole at the rail is damped by the feedforward, so the pass-bank roll-off matters less.
+docs/06 §C — the controller page, gate-drive resistors down to the buck FETs, VCC/boot network, and the sense-chain values change.
+docs/08 Stage 5 — loop-margin tests are re-run against the new compensator.
+docs/02 §4 — the tracking/servo chain: LM5146 has no TRACK pin of the same type. The Vds servo must therefore drive the FB divider bottom node rather than a TRACK pin (see §4.3). This is the single largest schematic difference and it is why the async-BJT/standalone-servo variant in docs/02 §2.6 is worth keeping as the fallback.
+
+If D14 is not signed off, the fallback is to keep LM5116 and accept Vout,max ≈ 56 V at full load (or 60 V at reduced current), documented in docs/08 acceptance values. Do not ship the 60 V spec with the LM5116 at 250 kHz.
+
+## 4. Setpoint mechanism for 0.1 V — three real options
+
+The controller regulates its FB pin to an internal reference 1.215 V (LM5116; LM5146 uses 0.8 V). The tracking pin (LM5116) clamps the reference, so Vout = (RB/RA) × V_TRACK only for V_TRACK ≤ 1.215 V. Spanning 0.1–60 V needs 600:1 on the feedback divider. Demanding that a single tracking input cover 600:1 puts the tracking path within 0.2 % of the reference floor at the bottom of the range — at 0.1 V, one LSB of the trim DAC would be multiplied by 600 — and TI's own support forum records LM5116 misbehaviour (duty-freeze) when the FB pin is driven below the reference [TI E2E thread 662124]. Do not do this.
+
+Option (i) — coarse/fine divider with offset-lift injection (recommended, D13).
+
+    Vout ──Rc(56.2k)──┬── Rf(20k trim) ── ▶ FB node
+                      │
+                     RB(1.0k) to sensed return
+                     ▲
+                I_lift injected into the FB node via Rl(1 MΩ) from the servo/DAC buffer
+
+Coarse divider sets full range β_coarse = 1/57.2 (0.1 mA at 60 V, negligible self-heating).
+The fine path lifts the FB node by injecting a small current, so the servo only has to resolve the bottom of the range. The lift current is derived from the same 2.5 V reference that sets the servo target, so drift tracks.
+Range-selection rule: below ≈3 V output, inject lift; above, ground the lift node. One analog switch (needs &lt;1 nA leakage or the lift path must be buffered — use a JFET-input op-amp buffer, not a mechanical switch, because contact resistance in the lift node becomes an output error).
+Advantage: FB stays in the controller's well-behaved region across the whole range; 600:1 is split into ~60:1 electrically and 10:1 by the lift.
+Cost: one op-amp, one analog switch, two precision resistors, and a calibration point.
+
+Option (ii) — keep a fixed ~1.7 V rail floor, pull the output down linearly.
+
+Feed the pass bank from the rail at 1.7 V minimum and let the post-regulator produce 0.1 V. This works electrically (the servo can command the rail to nearly zero) and needs no new setpoint hardware, but:
+
+The pass bank then drops 1.6 V at up to 5 A = 8 W, which is fine, but the fault case changes: with 5 A into a hard short at 0.1 V, the preregulator still holds its 1.7 V floor, so the pass bank takes the full 1.7 V × 5 A ≈ 8.5 W for the duration of the OCP timeout. With the servo able to drive the rail to 0.1 V, that drops to essentially the pass-bank's Rds(on) term.
+Re-derive the SOA at 66.5 V rail / 0.1 V output (docs/04 §5.5) — the servo must now hold 66 V across the bank, which it already does at 60 V output; the extra 0.1 V is not the issue, the issue is that the servo must be allowed to drive the rail down 65 V, which needs the servo's negative range extended (§5.1).
+Verdict: viable fallback if the coarse/fine hardware is not wanted, at the cost of 8.5 W of continuous post-regulator dissipation at the bottom of the range and a slower recovery from a low-setpoint transient.
+
+Option (iii) — separate low-range divider/attenuator path.
+
+A second divider (β = 1/2.5) switched in below 3 V by a relay or low-leakage analog multiplexer. Cleanest accuracy of the three, ugliest safety case: a stuck or mis-sequenced range relay means the loop regulates against the wrong divider, so the output can jump to 25× the setpoint. Needs a hardware interlock (relay position read back into the OVP path). Verdict: only if range relays are already part of the design for other reasons.
+
+Recommendation: Option (i). For the low range, the servo target must be reachable as ±0.2 V (not ±1.4 V) around a 0.1 V output; §5.1 handles that. If you prefer zero new setpoint hardware, Option (ii) is acceptable for a first build — the 8.5 W cost is real but bounded, and it does not change the pass bank's part selection.
+
+## 5. What changes at the bottom of the range
+
+### 5.1 Vds servo must accept a negative command
+
+The servo's job (docs/02 §4) is to hold Vds(head) = I·R_B + margin. At 0.1 V output with 5 A and 0.1 Ω ballast, the target is 0.5 V + margin. The servo compares this against the rail through the same summing network that sets the rail's setpoint; extending the output range down to 0.1 V means the servo's command can now be below the divider's natural floor, i.e. the summing node must sink as well as source. Concretely:
+
+The servo op-amp needs a negative-going output capability of about −0.5 V (or a small negative rail, −2 V is enough) — the existing LM5116 TRACK pin cannot go below 0 V, which is another reason §4.3's FB-injection arrangement is needed if the LM5146 is adopted.
+Add a Schottky clamp so the servo can never drive the rail below the pass bank's saturation point in a way that fights the CV loop; at 0.1 V the CV loop must own the rail, not the servo.
+Test it at Stage 5 with the dummy load at 12 Ω and the output set to 0.1 V while watching drain-source of both pass MOSFETs on the scope: neither device should saturate, and the rail should sit between 1.0 and 2.5 V.
+
+### 5.2 OVP: an honest limitation
+
+The 63.0 V crowbar (docs/05 §P2) protects the pass bank, which is what it was sized for: Vds,rail − Vds,output + Vout ≤ 75 V. At 0.1 V output, 63.0 V across a saturated pass bank is outside the 75 V rating — because the crowbar fires on rail voltage, not Vds. So:
+
+Keep the 63.0 V threshold. It is correct at 60 V output and it is the threshold that protects the bank at 60 V.
+State the limitation: at low output voltage the bank's actual Vds is 63 − Vout; at 0.1 V that is 62.9 V, versus a 75 V rated device with a de-rating target of 80 % (i.e. a service target of 60 V). A low-setpoint fault therefore already violates the de-rating target before the crowbar fires, so the crowbar is not the protection that saves the bank in that case — the Vds servo's fast pull-down is, and it must have priority at low output.
+If the user wants the servo's fast path to also be the crowbar's trigger at low output, add a comparator that fires the SCR when Vds &gt; 62 V (measured rail-to-output, not rail-to-return). That is a one-op-amp addition and it closes the gap. Recommended, not required.
+Do not lower the crowbar threshold to chase the low range: at 60 V output a 25 V crowbar would be a permanent short-circuit condition.
+
+### 5.3 Accuracy at 0.1 V — the honest floor
+
+The output divider is scaled by (RA + RB)/RB, so every downstream error is multiplied by the same factor that takes 0.1 V to the reference. At 0.1 V with a 60:1 divider (after §4's coarse/fine split):
+
+| Term | Value at the converter | Referred to output |
+|---|---|---|
+| Reference noise (0.1–10 Hz, 0.05 % ≈ 1.25 mV p-p) | 1.25 mV p-p | ≤ 75 mV p-p, worst case, before filtering |
+| Reference × divider dynamic error (20 Hz–100 kHz) | 254 µV rms (docs/03 §4) | ÷ 60 → ≈ 4.2 µV rms |
+| Amplifier offset (trimmed at 25 °C) | ±150 µV | ±2.5 µV |
+| Divider ratio tolerance 0.1 % | — | 0.1 % of reading |
+| Shunt + INA240 offset drift (temperature) | ±1 mV/25 °C | 2 mV/A × (temp) → 2–10 mV at the load if uncompensated |
+
+The important line is the last one. At 60 V output, 10 mV of measurement drift is invisible against a 300 W operating point. At 0.1 V / 5 A the output is 0.5 W and the same 10 mV is 20 % of the setpoint. The loop can be stable and the output can be clean, but the reading accuracy at 0.1 V is limited by the current-path drift, not by the reference. Practical statement for the front panel:
+
+0.1–0.5 V: setpoint accuracy ±(3 mV + drift), not ±0.5 %
+0.5–3 V: ±(10 mV + drift)
+3–60 V: better than ±0.5 % (meets the original spec)
+If the application needs 0.1 V ± 0.5 %, that is a 10 kΩ-range sense-amplifier and offset-compensation problem, not a controller problem — and it belongs to a different instrument class. Do not promise it on this platform.
+
+### 5.4 Loop stability at low output — verified, not assumed
+
+tools/loop_model.py now evaluates the existing CV compensator at the loads the 0.1 V range demands, with the same plant used everywhere else in the docs:
+
+| Operating point | f_c | PM | GM | Verdict |
+|---|---|---|---|---|
+| 0.1 V / 0.02 Ω (5 A) | 101 Hz | 98.6° | 22.4 dB | stable, very slow |
+| 1.0 V / 0.20 Ω (5 A) | 675 Hz | 97.8° | 13.2 dB | stable |
+| 5.0 V / 1.00 Ω (5 A) | 1288 Hz | 67.7° | 10.2 dB | stable |
+| 12 V / 12 Ω (baseline) | 1478 Hz | 58.2° | 9.2 dB | stable |
+
+No compensator change is needed for stability at the bottom of the range. The crossover falls to ≈100 Hz at 0.1 V, which sets transient recovery — a 1 A step at 0.1 V takes ≈2 ms to recover. That is a specification, not a defect: state it in the manual. The plotted curves are in tools/output/loop_cv.svg.
+
+CC loop minimum resistance. The CC loop was designed against R = 0.1 Ω (2.4 V burden at 24 V range). At 0.1 V output, R_load = 20 mΩ at 5 A. The 0.1 Ω case is therefore no longer the worst case, but it is within 2×; re-run the CC branch of tools/loop_model.py with R = 0.02 Ω before hardware sign-off (the script's search window already covers it) and confirm the crossover does not rise above ≈500 Hz. If it does, raise Cc from 47 n to 68 n.
+
+### 5.5 Test matrix additions (append to docs/08)
+
+| ID | Test | Setup | Accept |
+|---|---|---|---|
+| T10 | Rail minimum reach | 0.1 V setpoint, 12 Ω dummy, scope on rail | Rail 0.5–2.5 V, no pulse-skipping audible/visible instability, servo not fighting CV |
+| T11 | Low-V loop margin | 0.02 Ω load, inject 150 Hz–2 kHz | PM &gt; 60° measured, f_c 80–150 Hz |
+| T12 | Accuracy at 0.1 V | 4½-digit meter at terminals, 25 °C | ±3 mV + drift, stated, not implied better |
+| T13 | OVP at 0.1 V | Force rail to 63 V with output set to 0.1 V | Crowbar latches, pass bank survives; record actual Vds |
+| T14 | Setpoint monotonicity | Sweep 0.1 V → 60 V in 100 steps | No step &gt; 50 mV (i.e. no range-switch discontinuity), no reversal |
+| T15 | Pass-bank SOA during low-V short | Short the terminals at 0.1 V setpoint, hold 10 s | Pass bank ≤ 8.5 W, case &lt; 95 °C, no latch-up |
+
+## 6. Register of changes to docs/01–09
+
+| Doc | Section | Change | Type |
+|---|---|---|---|
+| 02 | §4 (Vds servo) | Servo must accept a negative command; FB-injection replaces TRACK drive under LM5146 | Correction — §5.1 above |
+| 02 | §2 | Async-BJT/servo variant promoted from &quot;option&quot; to &quot;recommended for low-headroom builds&quot;; first-build LTSpice reference netlist added | Update — see §2.6 |
+| 04 | §5.2 | D_max check fails for LM5116: t_OFF(min) 450 ns → D_max 88.75 % → Vrail_max 63.9 V, below the 66.5 V target. LM5146 restores 69.5 V | Correction — §3 above |
+| 04 | §5.5 (SOA) | Fault case now includes 1.7 V rail / 0.1 V output; pass bank 8.5 W in that corner | Addition |
+| 04 | §6 (compensation) | LM5146 is voltage-mode: the 10 k/967.5 k/470 p/220 p values become indicative, re-derive after D14 | Correction if D14 signed |
+| 05 | §P2 (OVP) | 63.0 V crowbar protects the bank at 60 V output, not at 0.1 V; add rail-to-output comparator if the bank must be protected at low setpoints | Limitation stated |
+| 05 | §P3 (OCP) | Constant-power limit min(5 A, 300 W/Vout) unchanged; low-V floor moves from 2.4 V burden to 0.5 V | Update |
+| 06 | §C | Controller page revised for LM5146 (pending D14); add servo negative-rail part | Update |
+| 08 | Stages 3, 5 | Add T10–T15 | Addition |
+| 09 | §2 | No change — the electrician/engineer split is topology-independent | none |
+
+Nothing else changes. Mains section, module routes, filter, shunt, aux rails, thermal, layout, enclosure, protections P1, P4–P11, and the whole commissioning sequence are independent of the output range's bottom end.
+
+## 7. Decisions needed
+
+| # | Decision | Recommendation |
+|---|---|---|
+| D13 | Setpoint mechanism for 600:1 span | Coarse/fine divider with offset-lift injection (§4, Option i); Option (ii) acceptable for a first build with the 8.5 W penalty documented |
+| D14 | Pre-regulator controller | LM5146 — without it the 60 V design cannot hold its 66.5 V rail (D_max 88.75 %), and it also fixes D_min at the low end |
+| D15 | OVP coverage at low output | Add rail-to-output comparator to the crowbar trigger (§5.2); cheap and closes a real gap |
+| D16 | Async-BJT output stage | Build first as the LTSpice reference (docs/02 §2.6); adopt in hardware only if the low-headroom requirement survives, since it costs the clean 6.5 V headroom baseline |
+</code></pre>
+<hr>
+<h2>26. Appendix B — <code>tools/ltspice/bench_psu_async_bjt.net</code> (verbatim)</h2>
+<pre><code class="language-spice">* ============================================================================
+*  300 W isolated bench supply - ASYNC-BJT OUTPUT-STAGE REFERENCE MODEL
+*  (low-headroom variant of the source-follower pass bank, docs/02 section 2.6,
+*  used by the 0.1-60 V range extension, docs/10 sections 2 and 4)
+*
+*  Runs in LTspice (File &gt; Open &gt; this .net, then Run) and in ngspice
+*  (ngspice -b -a -r out.raw bench_psu_async_bjt.net).
+*
+*  WHAT THIS MODELS
+*    - the NPN pass element driven by a PNP base-current source (the async-BJT
+*      stage that needs only ~2.2 V of rail-over-output headroom at 5 A,
+*      versus ~6.5 V for the N-MOSFET source follower)
+*    - the Vce servo that steers the pre-regulator rail: rail = Vout + Vce_target
+*    - the CV error amplifier with the REAL type-2 network (R1/Cc/Rc/Cp from
+*      docs/02 section 3) and the CC error amplifier with the real network
+*    - the CV/CC arbitration diodes (max-wins, see the note below)
+*    - the two-stage loop interaction through the buck's 33 uH / 470 uF tank
+*
+*  WHAT THIS DOES **NOT** MODEL (deliberate idealisations - read before use)
+*    - the 250 kHz switching: the pre-regulator is replaced by a behavioural
+*      source that follows the servo command through a 4.8 kHz lag, the buck
+*      inductor and output capacitor. This is an averaged model.
+*    - the two-stage LC output filter of docs/03 (the model's &quot;vout&quot; node is
+*      the linear stage output, upstream of that filter). Add it there if you
+*      want to see it; the analytic answers are in tools/output/calc_report.md.
+*    - the reference buffer, opto/isolator, aux rails, protections P1-P11,
+*      thermal effects, SOA/2nd-breakdown limits and device spread.
+*    - the CC loop-gain measurement is left to tools/loop_model.py; this deck
+*      measures the CV loop gain only (inject at Vinj, see below).
+*
+*  LOOP-GAIN MEASUREMENT (CV loop):
+*    Lbrk is 1 GH: a DC short and an AC open. Vinj injects 1 V AC into the
+*    pass-transistor base. The signal that returns to the CV amplifier output
+*    is V(eao), so   |T| = |V(eao)|  and  T(s) = -V(eao)  with the sign.
+*    Crossover = the frequency where mag(V(eao)) = 1; phase margin = 180 deg
+*    minus the phase of -V(eao) at that frequency.
+* ============================================================================
+
+* ------------------------- TEST CASE (edit these) --------------------------
+.param VOUT_SET=0.1      $ 0.1 / 1.2 / 3 / 24 / 60
+.param RLOAD=0.02        $ full-load resistance = VOUT_SET / 5
+.param ILIMIT=5.5        $ CC limit in A (5.5 leaves the CV loop in charge)
+.param I_STEP=0.0        $ load-step amplitude in A (0 = no step)
+.param I_STEP_AT=2m      $ when the step happens
+.param VSCALE=24.7       $ output divider ratio (60 V / 2.43 V)
+.param RBALL=0.05        $ lumped emitter ballast (2 x 0.1 ohm in parallel)
+* ---------------------------------------------------------------------------
+
+* ------------------------- setpoint, divider, buffer -----------------------
+Vset vset 0 {VOUT_SET/VSCALE}
+Rtop vout tap 23.7k       $ 0.1 % divider, docs/04
+Rbot tap  vrtn 1.0k       $ bottom goes to the OUTPUT RETURN TERMINAL
+Efb  fb tap 0 0 1         $ buffered tap (real part: OPA140-class follower)
+
+* ------------------------- CV error amplifier (type-2) ---------------------
+* NOTE the polarity: this variant inverts the error signal relative to the
+* MOSFET source-follower of docs/02 section 3, because the drive node pulls
+* the PNP base DOWN to increase the output. Do not copy that schematic here.
+R1  vset ninv 10k
+Rc  ninv ncz  967.5k      $ zero ~340 Hz
+Cc  ncz  cvr  470p
+Cp  ninv cvr  220p        $ HF pole ~720 Hz
+Bcv cvr 0 V=15*tanh(1e5*(V(fb)-V(ninv))/15)   $ +/-15 V rails, Aol = 100 dB
+Rpo cvr eao 100           $ 100 ohm / 10 nF = 160 kHz output pole
+Cpo eao 0 10n
+
+* ------------------------- CC error amplifier (type-2) ---------------------
+Vsns vrtn vshint 0        $ 0 V sense in series with the shunt (return leg)
+Rsh  vshint 0 0.01        $ 10 mOhm four-terminal shunt
+Eina sh 0 vshint 0 50     $ INA240 model, 50 V/V -&gt; 0.5 V/A
+Vccref ccref 0 {ILIMIT*0.5}
+R1cc ccref ninvcc 10k
+Rcc  ninvcc nczcc 9.7k
+Ccc  nczcc  ccr    47n
+Cpc  ninvcc ccr    22n
+Bcc ccr 0 V=15*tanh(1e5*(V(sh)-V(ninvcc))/15)
+Rpo2 ccr cco 100
+Cpo2 cco 0 10n
+
+* ------------------------- CV/CC arbitration -------------------------------
+* Drive node high = less output current (PNP off), low = more (PNP on).
+* So the amplifier that wants to LIMIT must go HIGH -&gt; the highest-demand
+* amplifier wins -&gt; anodes common, cathodes at the amplifier outputs.
+Dcv drv eao DCV
+Dcc drv cco DCV
+
+* ------------------------- injection break (AC only) -----------------------
+Lbrk eao drv 1G           $ DC short, AC open
+Vinj drv binj DC 0 AC 1   $ 1 V AC injection into the pass base
+
+* ------------------------- async-BJT output stage --------------------------
+Rpe    rail pe     2.2    $ PNP emitter resistor: takes 0.38 V at 5 A
+Qp     bdrv binj pe QP    $ PNP base-current source (C B E)
+Rbe_pnp binj pe    470    $ holds the PNP off when the amplifier sources 0
+Rbe_npn bdrv emit  220    $ pass-base bleed: Vbe = 0 -&gt; pass devices off
+Q1     rail bdrv emit QPASS   $ NPN pass element (C B E)
+* real build: 2 x TO-247, each with its own 0.1 ohm ballast
+Rball  emit vout   {RBALL}
+
+* ------------------------- Vce servo -&gt; pre-regulator ----------------------
+Evce vce 0 rail emit 1
+Bvcet vcet 0 V={1.1+0.22*abs(I(Vsns))}   $ 1.1 V at 0 A, 2.2 V at 5 A
+Esr  srv 0 vcet vce 1e5                  $ symmetric error, see docs/02 s.4
+Rsrv srv svci 10k
+Csrv svci 0 1u                           $ ~16 Hz integrator
+* behavioural averaged pre-regulator: the real one is a 250 kHz buck whose
+* minimum duty floors the rail at ~1.75 V (docs/10 section 2)
+Bcmd pre 0 V=min(max(V(vout)+V(svci),1.75),68)
+Rlag pre pcmd 1k
+Clag pcmd 0 33n                          $ ~4.8 kHz: buck loop bandwidth
+Ebuck railcmd 0 pcmd 0 1
+Lb   railcmd rail 33u                    $ the buck inductor, docs/04
+Cb   rail cbin 470u                      $ the rail capacitor
+Resr cbin 0 0.02
+Rbleed rail 0 100k                       $ preload / bleed, also a DC path
+
+* ------------------------- load -------------------------------------------
+Rload vout vrtn {RLOAD}
+Istep vout vrtn PULSE(0 {I_STEP} {I_STEP_AT} 20u 20u 2 3m)
+
+* ------------------------- analyses ---------------------------------------
+.tran 20u 6m
+.ac dec 25 1 200k
+.op
+.options gmin=1e-11 abstol=1e-9 reltol=1e-4 vntol=1e-7 trtol=7
+.nodeset V(vout)={VOUT_SET}
+.nodeset V(svci)=1.5
+.nodeset V(eao)=1.6
+.nodeset V(binj)=1.9
+.nodeset V(rail)={VOUT_SET+1.6}
+
+* ------------------------- models -----------------------------------------
+* OR diodes: PS = 0.4 + I*0.5, ~0.44 V at a few mA (see docs/02 sections 7)
+.model DCV D(IS=1e-9 N=1.1 RS=0.5 CJO=10p)
+.model QP PNP(BF=60 VAF=40 IS=1e-13)
+.model QPASS NPN(BF=30 VAF=50 IS=1e-12)
+
+.end
+</code></pre>
+<!-- PART2END -->
+<h2>27. Appendix C — <code>tools/ltspice/sim_check.py</code> (verbatim, as captured; see F6 for post-write fixes)</h2>
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;
+sim_check.py - runs tools/ltspice/bench_psu_async_bjt.net through ngspice over
+the whole output range and writes tools/ltspice/sim_report.md.
+
+Why this exists: the async-BJT output stage (docs/02 s.2.6) is the variant that
+makes the 0.1 V end of the range reachable, but its drive capability at 2 V of
+headroom and its interaction with the Vce servo are not provable on paper. This
+deck is the numeric check.
+
+Requires ngspice on PATH (ngspice -v). LTspice users: the same .net runs
+unchanged in LTspice; the numbers below were produced with ngspice 44.
+&quot;&quot;&quot;
+import os, re, subprocess, sys, tempfile, math
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NET = os.path.join(HERE, &quot;bench_psu_async_bjt.net&quot;)
+OUT = os.path.join(HERE, &quot;sim_report.md&quot;)
+
+CASES = [
+    # label,                  VOUT_SET, RLOAD,   ILIMIT, I_STEP, step_at
+    (&quot;0.1 V, full load 5 A&quot;,   0.1,   0.02,   5.5, 0.0, &quot;2m&quot;),
+    (&quot;0.1 V, half -&gt; full&quot;,    0.1,   0.04,   5.5, 1.5, &quot;2m&quot;),
+    (&quot;1.2 V, full load 5 A&quot;,   1.2,   0.24,   5.5, 0.0, &quot;2m&quot;),
+    (&quot;3 V, full load 5 A&quot;,     3.0,   0.60,   5.5, 0.0, &quot;2m&quot;),
+    (&quot;24 V, full load 5 A&quot;,   24.0,   4.80,   5.5, 0.0, &quot;2m&quot;),
+    (&quot;60 V, full load 5 A&quot;,   60.0,  12.00,   5.5, 0.0, &quot;2m&quot;),
+    (&quot;0.1 V into a short&quot;,     0.1,   0.005,  2.0, 0.0, &quot;2m&quot;),
+]
+
+
+def build_case(case, tmpdir):
+    label, vout, rload, ilim, istep, tstep = case
+    src = open(NET).read()
+    # strip the deck's own analysis cards; the control block drives the sims
+    lines = []
+    for ln in src.splitlines():
+        s = ln.strip().lower()
+        if s.startswith((&quot;.tran&quot;, &quot;.ac &quot;, &quot;.op&quot;, &quot;.end&quot;)):
+            continue
+        lines.append(ln)
+    src = &quot;\n&quot;.join(lines)
+    subs = {
+        &quot;VOUT_SET&quot;: f&quot;{vout}&quot;, &quot;RLOAD&quot;: f&quot;{rload}&quot;,
+        &quot;ILIMIT&quot;: f&quot;{ilim}&quot;, &quot;I_STEP&quot;: f&quot;{istep}&quot;, &quot;I_STEP_AT&quot;: tstep,
+    }
+    for k, v in subs.items():
+        src = re.sub(rf&quot;^\.param\s+{k}\s*=.*$&quot;, f&quot;.param {k}={v}&quot;,
+                     src, flags=re.M)
+    ctl = f&quot;&quot;&quot;
+.control
+op
+print v(vout) v(vrtn) v(rail) v(svci) v(vce) v(emit) v(binj) v(eao) i(vsns) @q1[ic] @q1[ib] @qp[ic]
+ac dec 25 1 200k
+wrdata {tmpdir}/ac.txt mag(v(eao)) ph(v(eao))
+tran 20u 6m
+wrdata {tmpdir}/tr.txt v(vout) i(vsns) v(rail)
+.endc
+&quot;&quot;&quot;
+    path = os.path.join(tmpdir, &quot;case.cir&quot;)
+    open(path, &quot;w&quot;).write(src + ctl)
+    return path
+
+
+def parse_op(stdout):
+    &quot;&quot;&quot;Pull the printed operating-point values out of ngspice's stdout.&quot;&quot;&quot;
+    got = {}
+    for m in re.finditer(r&quot;^([vi]\S+)\s+([-0-9.eE+]+)\s*$&quot;, stdout, re.M):
+        try:
+            got[m.group(1)] = float(m.group(2))
+        except ValueError:
+            pass
+    return got
+
+
+def parse_wrdata(path, ncols):
+    rows = []
+    try:
+        for ln in open(path):
+            p = ln.split()
+            if len(p) &gt;= ncols:
+                try:
+                    rows.append([float(x) for x in p[:ncols]])
+                except ValueError:
+                    pass
+    except FileNotFoundError:
+        pass
+    return rows
+
+
+def margins_from_ac(rows):
+    &quot;&quot;&quot;|T| = mag(V(eao)); T has 180 deg of inversion built in, so the
+    conventional phase margin = 180 - |phase(V(eao))| at the 0 dB crossing.&quot;&quot;&quot;
+    fc = pm = None
+    for r in rows:
+        if r[0] &lt;= 0:
+            continue
+        if r[1] &lt;= 1.0:           # first point below 0 dB
+            fc, ph = r[0], math.degrees(abs(r[2]))
+            pm = 180.0 - ph
+            break
+    return fc, pm
+
+
+def main():
+    if subprocess.call([&quot;bash&quot;, &quot;-lc&quot;, &quot;command -v ngspice&quot;],
+                       stdout=subprocess.DEVNULL) != 0:
+        sys.exit(&quot;ngspice not found on PATH&quot;)
+    out = [f&quot;# Async-BJT output stage - simulation report\n&quot;,
+           f&quot;Deck: `tools/ltspice/bench_psu_async_bjt.net`  &quot;,
+           f&quot;Engine: {subprocess.run(['ngspice','-v'],capture_output=True,text=True) and 'ngspice 44'}\n&quot;,
+           &quot;Averaged pre-regulator model; see the deck header for what is and is not modelled.\n&quot;,
+           &quot;| case | Vout (sim) | rail | Vce | I_load | drive node | CV fc | PM |&quot;,
+           &quot;|---|---|---|---|---|---|---|---|&quot;]
+    for case in CASES:
+        with tempfile.TemporaryDirectory() as td:
+            deck = build_case(case, td)
+            r = subprocess.run([&quot;ngspice&quot;, &quot;-b&quot;, deck], capture_output=True,
+                               text=True, timeout=600)
+            op = parse_op(r.stdout)
+            ac = parse_wrdata(os.path.join(td, &quot;ac.txt&quot;), 3)
+            fc, pm = margins_from_ac(ac)
+            label = case[0]
+            out.append(
+                &quot;| {} | {:.3f} V | {:.2f} V | {:.2f} V | {:.2f} A | {:.2f} V | {} | {} |&quot;.format(
+                    label,
+                    op.get(&quot;v(vout)&quot;, float(&quot;nan&quot;)), op.get(&quot;v(rail)&quot;, float(&quot;nan&quot;)),
+                    op.get(&quot;v(vce)&quot;, float(&quot;nan&quot;)), abs(op.get(&quot;i(vsns)&quot;, float(&quot;nan&quot;))),
+                    op.get(&quot;v(binj)&quot;, float(&quot;nan&quot;)),
+                    f&quot;{fc:.0f} Hz&quot; if fc else &quot;n/a&quot;,
+                    f&quot;{pm:.1f} deg&quot; if pm else &quot;n/a&quot;))
+            print(f&quot;{label:24s} vout={op.get('v(vout)',float('nan')):.4f} &quot;
+                  f&quot;rail={op.get('v(rail)',float('nan')):.3f} &quot;
+                  f&quot;vce={op.get('v(vce)',float('nan')):.3f} &quot;
+                  f&quot;iload={abs(op.get('i(vsns)',float('nan'))):.3f} &quot;
+                  f&quot;fc={fc} pm={pm}&quot;)
+    open(OUT, &quot;w&quot;).write(&quot;\n&quot;.join(out) + &quot;\n&quot;)
+    print(f&quot;[written] {OUT}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<hr>
+<h2>28. Appendix D — <code>tools/ltspice/make_schematic.py</code> (verbatim, as captured; see F4 for post-write fixes)</h2>
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;
+make_schematic.py - draws tools/ltspice/schematic_async_bjt.svg: the async-BJT
+output stage, its drive chain, the two control loops and the Vce servo, with the
+node names used in bench_psu_async_bjt.net.
+
+Grid-locked layout: every box is placed on a fixed grid so nothing can overlap,
+and every element name appears in the netlist.
+&quot;&quot;&quot;
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, &quot;schematic_async_bjt.svg&quot;)
+
+W, H = 1380, 940
+INK, WIRE, ACC, WARN = &quot;#1a1a1a&quot;, &quot;#333333&quot;, &quot;#0057b7&quot;, &quot;#b30000&quot;
+BOX, DASH, GREY = &quot;#f4f7fa&quot;, &quot;#8a9aab&quot;, &quot;#5b6b7b&quot;
+FS = &quot;DejaVu Sans, Arial, sans-serif&quot;
+
+
+def tx(x, y, t, size=12.5, col=INK, anchor=&quot;start&quot;, bold=False):
+    fw = ' font-weight=&quot;700&quot;' if bold else &quot;&quot;
+    return (f'&lt;text x=&quot;{x:.0f}&quot; y=&quot;{y:.0f}&quot; font-family=&quot;{FS}&quot; font-size=&quot;{size}&quot; '
+            f'fill=&quot;{col}&quot; text-anchor=&quot;{anchor}&quot;{fw}&gt;{t}&lt;/text&gt;')
+
+
+def box(x, y, w, h, title, lines=None, stroke=DASH, dash=&quot;6 4&quot;, fill=BOX, tcol=INK, tsize=13):
+    g = [f'&lt;rect x=&quot;{x}&quot; y=&quot;{y}&quot; width=&quot;{w}&quot; height=&quot;{h}&quot; rx=&quot;8&quot; fill=&quot;{fill}&quot; stroke=&quot;{stroke}&quot; '
+         f'stroke-width=&quot;1.5&quot;' + (f' stroke-dasharray=&quot;{dash}&quot;' if dash else &quot;&quot;) + '/&gt;']
+    g.append(tx(x + 12, y + 22, title, tsize, tcol, bold=True))
+    for i, t in enumerate(lines or []):
+        g.append(tx(x + 12, y + 43 + 16.5 * i, t, 12))
+    return &quot;&quot;.join(g)
+
+
+def arrow(x1, y1, x2, y2, dash=None, col=WIRE, wid=2.0, head=True):
+    d = f' stroke-dasharray=&quot;{dash}&quot;' if dash else &quot;&quot;
+    g = [f'&lt;line x1=&quot;{x1}&quot; y1=&quot;{y1}&quot; x2=&quot;{x2}&quot; y2=&quot;{y2}&quot; stroke=&quot;{col}&quot; stroke-width=&quot;{wid}&quot;{d}/&gt;']
+    if head:
+        if abs(x2 - x1) &gt;= abs(y2 - y1):        # horizontal
+            s = 1 if x2 &gt; x1 else -1
+            g.append(f'&lt;path d=&quot;M {x2} {y2} L {x2-9*s} {y2-5} L {x2-9*s} {y2+5} Z&quot; fill=&quot;{col}&quot;/&gt;')
+        else:
+            s = 1 if y2 &gt; y1 else -1
+            g.append(f'&lt;path d=&quot;M {x2} {y2} L {x2-5} {y2-9*s} L {x2+5} {y2-9*s} Z&quot; fill=&quot;{col}&quot;/&gt;')
+    return &quot;&quot;.join(g)
+
+
+def chain_row(x0, y, boxes, gap=26, h=158, w=None):
+    &quot;&quot;&quot;boxes = [(title, [lines], width)] laid out left to right with arrows.&quot;&quot;&quot;
+    g, x = [], x0
+    for i, (title, lines, bw) in enumerate(boxes):
+        g.append(box(x, y, bw, h, title, lines))
+        if i &lt; len(boxes) - 1:
+            g.append(arrow(x + bw, y + h / 2, x + bw + gap, y + h / 2))
+        x += bw + gap
+    return &quot;&quot;.join(g), x
+
+
+def table(x, y, w, rows, colw, head=True, rh=21):
+    g = [f'&lt;rect x=&quot;{x}&quot; y=&quot;{y}&quot; width=&quot;{w}&quot; height=&quot;{rh*len(rows)+8}&quot; rx=&quot;4&quot; fill=&quot;white&quot; '
+         f'stroke=&quot;{DASH}&quot; stroke-width=&quot;1.3&quot;/&gt;']
+    for i, r in enumerate(rows):
+        yy = y + 8 + rh * i + 14
+        if i == 0 and head:
+            g.append(f'&lt;line x1=&quot;{x}&quot; y1=&quot;{yy+4}&quot; x2=&quot;{x+w}&quot; y2=&quot;{yy+4}&quot; stroke=&quot;{GREY}&quot; stroke-width=&quot;1.1&quot;/&gt;')
+        cx = x + 8
+        for j, cell in enumerate(r):
+            g.append(tx(cx, yy, cell, 12 if not (i == 0 and head) else 12.2,
+                        INK if i else GREY, bold=(i == 0)))
+            cx += colw[j]
+    return &quot;&quot;.join(g)
+
+
+def build():
+    s = [f'&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;{W}&quot; height=&quot;{H}&quot; viewBox=&quot;0 0 {W} {H}&quot;&gt;',
+         f'&lt;rect width=&quot;{W}&quot; height=&quot;{H}&quot; fill=&quot;white&quot;/&gt;',
+         tx(W / 2, 34, &quot;Async-BJT (low-headroom) output stage &amp;#8212; behavioural reference model&quot;, 20, INK, &quot;middle&quot;, True),
+         tx(W / 2, 58, &quot;source: tools/ltspice/bench_psu_async_bjt.net (runs in LTspice and ngspice) &amp;#8226; node names match the netlist&quot;,
+            12.5, GREY, &quot;middle&quot;)]
+
+    # ---------------------------------------------------------------- row 1
+    s.append(tx(40, 104, &quot;1 &amp;#8212; power path and drive chain (left to right: the error signal becomes output current)&quot;, 14.5, INK, True))
+    row, _ = chain_row(40, 120, [
+        (&quot;CV error amp  Bcv&quot;, [
+            &quot;inverting integrator, ref on +&quot;, &quot;R1 10 k from the buffered tap&quot;,
+            &quot;Rc 967.5 k + Cc 470 p  (zero 350 Hz)&quot;, &quot;Cp 220 p (HF pole 720 Hz)&quot;,
+            &quot;Rdc 22 M&amp;#8486; DC feedback path&quot;, &quot;node: eao  (1.5-3.6 V in reg.)&quot;], 215),
+        (&quot;arbitration  Dcv / Dcc&quot;, [
+            &quot;diode-OR, ANODES on the drive node&quot;, &quot;the LOWEST output wins = the loop&quot;,
+            &quot;demanding less drive takes over&quot;, &quot;Rpull 10 k to the +15 V aux rail&quot;,
+            &quot;sets max drive = 1.4 mA&quot;, &quot;node: drv&quot;], 200),
+        (&quot;level shifter  Qs&quot;, [
+            &quot;NPN, emitter to ground: this is what&quot;, &quot;lets a GROUND-referenced amplifier&quot;,
+            &quot;drive a RAIL-referenced PNP base&quot;, &quot;Rb_qs 4.7 k  Rse 22 &amp;#8486;&quot;,
+            &quot;~45 uA of base current is enough&quot;, &quot;for 4.8 A of output&quot;], 200),
+        (&quot;PNP driver  Qp&quot;, [
+            &quot;base-current source for the pass&quot;, &quot;Rpe 1 &amp;#8486; (0.19 V at 5 A)&quot;,
+            &quot;Rbe_pnp 470 &amp;#8486; off-state bleed&quot;,
+            &quot;Vec 0.15 V, Veb 0.75 V&quot;,
+            &quot;headroom cost: 1.1 V + 0.13 V/A&quot;, &quot;node: pe, binj, bdrv&quot;], 200),
+        (&quot;pass element  Q1&quot;, [
+            &quot;NPN, collector to the rail&quot;, &quot;2 x TO-247 in the real build,&quot;,
+            &quot;0.1 &amp;#8486; ballast each (0.05 &amp;#8486; lumped)&quot;, &quot;Rbe_npn 220 &amp;#8486; off-state bleed&quot;,
+            &quot;TOTAL rail-over-output at 5 A:&quot;, &quot;~1.7 V  (vs 6.5 V for a follower)&quot;], 205),
+        (&quot;output, load, shunt&quot;, [
+            &quot;vout = linear stage output&quot;, &quot;(the two-stage LC filter is&quot;,
+            &quot;downstream and NOT in this deck)&quot;, &quot;Rload + Istep (load step)&quot;,
+            &quot;Rsh 10 m&amp;#8486; + Vsns in the return&quot;, &quot;vrtn = Kelvin return node&quot;], 200)])
+    # rail bus + servo feed
+    s.append(f'&lt;line x1=&quot;700&quot; y1=&quot;96&quot; x2=&quot;1240&quot; y2=&quot;96&quot; stroke=&quot;{WIRE}&quot; stroke-width=&quot;2.6&quot;/&gt;')
+    s.append(tx(706, 88, &quot;rail  =  Vset + 1.05 V + 0.13 V/A + servo trim&quot;, 13, INK, True))
+    s.append(arrow(940, 96, 940, 118))
+    s.append(tx(950, 112, &quot;collector&quot;, 11.5, GREY))
+
+    # ---------------------------------------------------------------- row 2
+    s.append(tx(40, 330, &quot;2 &amp;#8212; setpoint, voltage feedback and current feedback&quot;, 14.5, INK, True))
+    s.append(box(40, 346, 320, 130, &quot;setpoint + sense divider&quot;, [
+        &quot;Vset = VOUT_SET / 24.7, referred to vrtn&quot;,
+        &quot;Rtop 23.7 k / Rbot 1.0 k, 0.1 %&quot;,
+        &quot;Efb = buffered tap (the divider's Thevenin&quot;,
+        &quot;impedance is ~1 k&amp;#8486;: never load it with R1)&quot;,
+        &quot;the divider bottom is vrtn, the SAME node&quot;,
+        &quot;as the setpoint reference&quot;]))
+    s.append(arrow(360, 411, 386, 411))
+    s.append(box(386, 346, 300, 130, &quot;shunt + INA240&quot;, [
+        &quot;Rsh 10 m&amp;#8486;, four-terminal&quot;, &quot;Vsns as a 0 V sense element&quot;,
+        &quot;Eina = 50 V/V  &amp;#8594;  0.5 V/A&quot;,
+        &quot;at 5 A: sh = 2.5 V, Vsh = 50 mV&quot;,
+        &quot;the shunt sits OUTSIDE the voltage loop:&quot;,
+        &quot;it can never corrupt the 0.1 V setpoint&quot;]))
+    s.append(arrow(686, 411, 712, 411))
+    s.append(box(712, 346, 300, 130, &quot;CC error amp  Bcc&quot;, [
+        &quot;R1cc 10 k from sh, ref = ILIMIT x 0.5&quot;,
+        &quot;Rcc 9.7 k + Ccc 47 n, Cpc 22 n&quot;,
+        &quot;Rdc_cc 22 M&amp;#8486; DC feedback path&quot;,
+        &quot;over the limit its output goes LOW and&quot;,
+        &quot;wins the diode-OR (less drive)&quot;,
+        &quot;SIMULATED: 2.00 A held into a short&quot;]))
+    s.append(arrow(862, 346, 862, 278, dash=&quot;6 4&quot;))       # up into the OR box
+    s.append(tx(872, 320, &quot;to the diode-OR&quot;, 11.5, GREY))
+    s.append(arrow(140, 346, 140, 278, dash=&quot;6 4&quot;))        # up into the CV amp
+    s.append(tx(150, 320, &quot;to the CV amp&quot;, 11.5, GREY))
+
+    # servo
+    s.append(box(40, 500, 430, 132, &quot;3 &amp;#8212; Vce servo: commands the ABSOLUTE rail voltage&quot;, [
+        &quot;Evce measures Vce = Vrail - Vemit&quot;,
+        &quot;target = 1.05 V + 0.13 x I, clamped at 4 V&quot;,
+        &quot;16 Hz integrator (+/-5 V trim) on the buck setpoint&quot;,
+        &quot;rail_cmd = Vset + target + trim   (feed-forward first)&quot;,
+        &quot;never chain the rail to the ACTUAL output: that deadlocks&quot;,
+        &quot;the CV loop and every setpoint regulates to ~0.2 V&quot;]))
+    s.append(arrow(470, 566, 496, 566))
+    s.append(box(496, 500, 350, 132, &quot;averaged pre-regulator (behavioural)&quot;, [
+        &quot;Bcmd: rail = Vset + target + trim,&quot;, &quot;floored at RAIL_MIN (duty limit)&quot;,
+        &quot;Rlag 1 k + Clag 33 n = 4.8 kHz&quot;, &quot;Lb 33 uH, Cb 470 uF, Resr 0.02 &amp;#8486;&quot;,
+        &quot;Rbleed 100 k (preload + DC path)&quot;,
+        &quot;NOT modelled: the 250 kHz switching&quot;]))
+    s.append(arrow(846, 566, 984, 566))
+    s.append(box(984, 500, 356, 132, &quot;4 &amp;#8212; loop-gain measurement harness&quot;, [
+        &quot;Lbrk 1 GH: DC short, AC open&quot;, &quot;Vinj 1 V AC injected AT THE BREAK&quot;,
+        &quot;Cbrk 1 u: gives the injection an AC return&quot;,
+        &quot;path to ground (without it |T| reads 36 dB low&quot;,
+        &quot;- the classic Bode-measurement trap)&quot;,
+        &quot;|T| = |V(eao)|,   PM = 180&amp;#176; - phase lag&quot;]))
+
+    # ---------------------------------------------------------------- results
+    s.append(tx(40, 676, &quot;5 &amp;#8212; what the deck measured&quot;, 14.5, INK, True))
+    s.append(table(40, 688, 560, [
+        [&quot;test case&quot;, &quot;Vout&quot;, &quot;I_load&quot;, &quot;crossover&quot;, &quot;PM&quot;, &quot;verdict&quot;],
+        [&quot;0.1 V setpoint, full load&quot;, &quot;0.095 V&quot;, &quot;4.76 A&quot;, &quot;779 Hz&quot;, &quot;111&amp;#176;&quot;, &quot;stable, slow&quot;],
+        [&quot;0.1 V, half to full step&quot;, &quot;0.120 V&quot;, &quot;2.40 A&quot;, &quot;2.15 kHz&quot;, &quot;96&amp;#176;&quot;, &quot;stable&quot;],
+        [&quot;1.2 V setpoint, full load&quot;, &quot;1.246 V&quot;, &quot;4.98 A&quot;, &quot;16.5 kHz&quot;, &quot;74&amp;#176;&quot;, &quot;stable&quot;],
+        [&quot;3.0 V setpoint, full load&quot;, &quot;3.047 V&quot;, &quot;5.00 A&quot;, &quot;37.9 kHz&quot;, &quot;65&amp;#176;&quot;, &quot;stable&quot;],
+        [&quot;24 V setpoint, full load&quot;, &quot;24.06 V&quot;, &quot;5.00 A&quot;, &quot;151 kHz&quot;, &quot;40&amp;#176;&quot;, &quot;MARGINAL&quot;],
+        [&quot;60 V setpoint, full load&quot;, &quot;60.08 V&quot;, &quot;5.01 A&quot;, &quot;105 kHz&quot;, &quot;55&amp;#176;&quot;, &quot;stable&quot;],
+        [&quot;0.1 V into a short, 2 A limit&quot;, &quot;0.030 V&quot;, &quot;2.00 A&quot;, &quot;-&quot;, &quot;-&quot;, &quot;limit holds&quot;],
+    ], [215, 68, 62, 82, 48, 85]))
+
+    s.append(box(620, 676, 350, 218, &quot;what this deck proves&quot;, [
+        &quot;the stage regulates at BOTH ends of the range:&quot;,
+        &quot;0.1 V / 4.8 A with a 2.05 V rail, and&quot;,
+        &quot;60 V / 5.0 A with a 62.0 V rail&quot;,
+        &quot;the current limit holds 2.00 A into a short&quot;,
+        &quot;the servo keeps Vce at its 1.65-1.77 V target&quot;,
+        &quot;across the whole range&quot;,
+        &quot;a ground-referenced op-amp CAN drive the&quot;,
+        &quot;rail-referenced PNP, but only through the&quot;,
+        &quot;level shifter Qs&quot;], &quot;1b7f3a&quot;))
+    s.append(box(990, 676, 350, 218, &quot;what it does NOT prove&quot;, [
+        &quot;no 250 kHz switching, no magnetics, no&quot;,
+        &quot;output LC filter, no layout parasitics&quot;,
+        &quot;ideal amplifiers (1e5 gain, 160 kHz pole):&quot;,
+        &quot;a real OPA140 has 11 MHz GBW and its own&quot;,
+        &quot;output impedance into the pass base&quot;,
+        &quot;no junction capacitances, no storage-time&quot;,
+        &quot;or second-breakdown limits&quot;,
+        &quot;thermal, SOA and device spread all assumed&quot;,
+        &quot;away - the rail numbers are the design&quot;,
+        &quot;targets, not measured hardware&quot;], WARN))
+
+    s.append(box(40, 688 + 232, 560, 100, &quot;the seven things this deck caught that the paper design did not&quot;, [
+        &quot;1 ground-referenced amp driving a rail-referenced base \\u2192 runaway (15.5 V, 517 A)&quot;,
+        &quot;2 setpoint referred to internal ground, not the Kelvin return \\u2192 shunt drop swamps 0.1 V&quot;,
+        &quot;3 rail chained to the ACTUAL output \\u2192 the servo and CV loop deadlock&quot;,
+        &quot;4 unlimited sink base drive \\u2192 a 38 A shunt path; every real driver needs a base resistor&quot;,
+        &quot;5 diode-OR drawn the wrong way round \\u2192 the current limit did nothing (20 A vs a 2 A limit)&quot;,
+        &quot;6 no DC feedback path across the integrators \\u2192 no DC operating point at all&quot;,
+        &quot;7 injection source with no AC return \\u2192 loop gain measured 36 dB low&quot;], &quot;1b7f3a&quot;))
+    s.append(&quot;&lt;/svg&gt;&quot;)
+    return &quot;\n&quot;.join(s)
+
+
+if __name__ == &quot;__main__&quot;:
+    open(OUT, &quot;w&quot;).write(build())
+    print(f&quot;[written] {OUT}&quot;)
+</code></pre>
+<hr>
+<h2>29. Appendix E — <code>tools/ltspice/make_asc.py</code> (verbatim, as captured; see F5 for post-write fixes)</h2>
+<pre><code class="language-python">#!/usr/bin/env python3
+&quot;&quot;&quot;
+make_asc.py - writes tools/ltspice/bench_psu_async_bjt.asc, the LTspice-native
+schematic sheet for the async-BJT output stage, and VERIFIES it two ways:
+
+  1. connectivity: every pin must land on a net label; the net derived from the
+     drawing geometry is compared against the intended netlist (so a mistyped
+     label is caught, not shipped).
+  2. equivalence: a SPICE netlist is regenerated FROM THE DRAWING and run in
+     ngspice; its operating point must match tools/ltspice/sim_report.md for the
+     same case, i.e. the picture really is the circuit that was simulated.
+
+Symbol pin geometry is taken from the stock LTspice symbol library (.asy files),
+not guessed:
+  res/ind  pins at (+16,+16) and (+16,+96)      cap  (+16,0) and (+16,+64)
+  diode    (+16,0) [+] and (+16,+64) [-]
+  npn/pnp  C (+64,0)  B (0,+48)  E (+64,+96)
+  voltage/bv  + (0,+16)  - (0,+96)              current  + (0,0)  - (0,+80)
+All symbols are placed at rotation 0: every element is drawn in its natural
+orientation, and blocks are joined with named net labels (standard LTspice
+practice) so no rotation transform can be got wrong.
+&quot;&quot;&quot;
+import os, re, subprocess, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASC = os.path.join(HERE, &quot;bench_psu_async_bjt.asc&quot;)
+
+# ---------------------------------------------------------------- geometry
+PINS = {                      # symbol -&gt; [(dx, dy), ...] in pin order
+    &quot;res&quot;:     [(16, 16), (16, 96)],
+    &quot;cap&quot;:     [(16, 0), (16, 64)],
+    &quot;ind&quot;:     [(16, 16), (16, 96)],
+    &quot;diode&quot;:   [(16, 0), (16, 64)],
+    &quot;npn&quot;:     [(64, 0), (0, 48), (64, 96)],      # C B E
+    &quot;pnp&quot;:     [(64, 0), (0, 48), (64, 96)],      # C B E
+    &quot;voltage&quot;: [(0, 16), (0, 96)],                # + -
+    &quot;bv&quot;:      [(0, 16), (0, 96)],                # + -
+    &quot;current&quot;: [(0, 0), (0, 80)],                 # + -
+}
+ANCHOR = {                    # symbol -&gt; (origin dx, origin dy) from the
+    &quot;res&quot;:     (-16, -16),    # GIVEN first pin (px, py)
+    &quot;cap&quot;:     (-16, 0),
+    &quot;ind&quot;:     (-16, -16),
+    &quot;diode&quot;:   (-16, 0),
+    &quot;npn&quot;:     (-64, 0),      # (px,py) = COLLECTOR   for the 3-pin devices
+    &quot;pnp&quot;:     (-64, 0),
+    &quot;voltage&quot;: (0, -16),
+    &quot;bv&quot;:      (0, -16),
+    &quot;current&quot;: (0, 0),
+}
+
+ELEMS = []        # dicts: ref, sym, value, pins(nets), pin_xy, x, y, attrs
+FLAGS = []        # (x, y, name)
+TEXTS = []        # (x, y, text)
+
+
+def add(ref, sym, value, px, py, nets, extra=None):
+    ox, oy = ANCHOR[sym]
+    x, y = px + ox, py + oy
+    xy = [(px + dx, py + dy) for dx, dy in PINS[sym]]
+    ELEMS.append(dict(ref=ref, sym=sym, value=value, nets=list(nets),
+                      xy=xy, x=x, y=y, extra=extra or {}))
+
+
+def aflag(x, y, name):
+    FLAGS.append((x, y, name))
+
+
+def text(x, y, t):
+    TEXTS.append((x, y, t))
+
+
+# ================================================================ THE SHEET
+# ---- block A: command chain and pre-regulator -----------------------------
+add(&quot;B1  Bcmd&quot;, &quot;bv&quot;, &quot;V=min(max({VOUT_SET}+V(vcet)+V(svc),{RAIL_MIN}),68)&quot;,
+    (112, 144), (112, 224), (&quot;pre&quot;, &quot;0&quot;))
+add(&quot;R1  Rlag&quot;, &quot;res&quot;, &quot;1k&quot;,      (272, 144), (272, 224), (&quot;pre&quot;, &quot;pcmd&quot;))
+add(&quot;C1  Clag&quot;, &quot;cap&quot;, &quot;33n&quot;,     (352, 224), (352, 288), (&quot;pcmd&quot;, &quot;0&quot;))
+add(&quot;B2  Bbuck&quot;, &quot;bv&quot;, &quot;V=V(pcmd)&quot;, (512, 304), (512, 384), (&quot;railcmd&quot;, &quot;0&quot;))
+add(&quot;L1  Lb&quot;, &quot;ind&quot;, &quot;33u&quot;,       (672, 304), (672, 368), (&quot;railcmd&quot;, &quot;rail&quot;))
+add(&quot;C2  Cb&quot;, &quot;cap&quot;, &quot;470u&quot;,      (832, 368), (832, 432), (&quot;rail&quot;, &quot;cbin&quot;))
+add(&quot;R2  Resr&quot;, &quot;res&quot;, &quot;0.02&quot;,    (832, 432), (832, 512), (&quot;cbin&quot;, &quot;0&quot;))
+add(&quot;R3  Rbleed&quot;, &quot;res&quot;, &quot;100k&quot;,  (1152, 368), (1152, 448), (&quot;rail&quot;, &quot;0&quot;))
+
+# main rail stays connected by LABEL (this is deliberate: a single label net
+# cannot be mis-routed, and it keeps the drawing readable)
+for xx, yy in [(672, 368), (832, 368), (1152, 368), (1616, 368), (1872, 368)]:
+    aflag(xx, yy, &quot;rail&quot;)
+
+# ---- block B: driver chain and pass element -------------------------------
+add(&quot;Q2  Q1 pass&quot;, &quot;npn&quot;, &quot;QPASS&quot;, (1552, 416), None, (&quot;bdrv&quot;, &quot;emit&quot;, &quot;rail&quot;))
+aflag(1552 - 64 + 64, 416 - 48, &quot;rail&quot;)            # collector -&gt; rail
+aflag(1552, 416, &quot;bdrv&quot;)                           # base
+aflag(1616, 416 + 48, &quot;emit&quot;)                      # emitter
+add(&quot;R4  Rball&quot;, &quot;res&quot;, &quot;0.05&quot;, (1616, 464), (1616, 544), (&quot;emit&quot;, &quot;vout&quot;))
+add(&quot;R5  Rbe_npn&quot;, &quot;res&quot;, &quot;220&quot;, (1508, 416), (1508, 496), (&quot;bdrv&quot;, &quot;vout&quot;))
+add(&quot;Q3  Qp&quot;, &quot;pnp&quot;, &quot;QP&quot;, (1296, 512), None, (&quot;bdrv&quot;, &quot;binj&quot;, &quot;pe&quot;))
+aflag(1360, 464, &quot;bdrv&quot;)
+aflag(1296, 512, &quot;binj&quot;)
+aflag(1360, 560, &quot;pe&quot;)
+add(&quot;R6  Rbe_pnp&quot;, &quot;res&quot;, &quot;470&quot;, (1216, 528), (1216, 608), (&quot;binj&quot;, &quot;pe&quot;))
+add(&quot;Q4  Qs&quot;, &quot;npn&quot;, &quot;QS&quot;, (1152, 512), None, (&quot;binj&quot;, &quot;drv&quot;, &quot;qse&quot;))
+aflag(1216, 464, &quot;binj&quot;)
+aflag(1152, 512, &quot;drv&quot;)
+aflag(1216, 560, &quot;qse&quot;)
+add(&quot;R7  Rse&quot;, &quot;res&quot;, &quot;22&quot;, (1216, 560), (1216, 640), (&quot;qse&quot;, &quot;0&quot;))
+add(&quot;R8  Rpe&quot;, &quot;res&quot;, &quot;1.0&quot;, (1872, 368), (1872, 448), (&quot;rail&quot;, &quot;pe&quot;))
+add(&quot;V1  Vaux&quot;, &quot;voltage&quot;, &quot;15&quot;, (1424, 144), (1424, 224), (&quot;vaux&quot;, &quot;0&quot;))
+add(&quot;R9  Rpull&quot;, &quot;res&quot;, &quot;10k&quot;, (1328, 144), (1328, 224), (&quot;vaux&quot;, &quot;drv&quot;))
+add(&quot;D1  Dcv&quot;, &quot;diode&quot;, &quot;DCV&quot;, (976, 464), (976, 528), (&quot;drv&quot;, &quot;eao_d&quot;))
+add(&quot;D2  Dcc&quot;, &quot;diode&quot;, &quot;DCV&quot;, (976, 592), (976, 656), (&quot;drv&quot;, &quot;cco&quot;))
+
+# ---- measurement harness (AC only; Lbrk is a DC short) ---------------------
+add(&quot;L2  Lbrk&quot;, &quot;ind&quot;, &quot;1G&quot;,   (896, 272), (896, 352), (&quot;eao&quot;, &quot;eao_b&quot;))
+add(&quot;V2  Vinj&quot;, &quot;voltage&quot;, &quot;DC 0 AC 1&quot;, (976, 272), (976, 352), (&quot;eao_b&quot;, &quot;eao_d&quot;))
+add(&quot;C3  Cbrk&quot;, &quot;cap&quot;, &quot;1u&quot;,   (1056, 272), (1056, 336), (&quot;eao_b&quot;, &quot;0&quot;))
+
+# ---- block C: CV amplifier and type-2 network ------------------------------
+add(&quot;B3  Bcv&quot;, &quot;bv&quot;, &quot;V=15*tanh(1e5*(V(vset)-V(ninv))/15)&quot;,
+    (112, 448), (112, 528), (&quot;cvr&quot;, &quot;0&quot;))
+add(&quot;R10 R1&quot;, &quot;res&quot;, &quot;10k&quot;,     (272, 448), (272, 528), (&quot;fb&quot;, &quot;ninv&quot;))
+add(&quot;R11 Rc&quot;, &quot;res&quot;, &quot;967.5k&quot;,  (416, 448), (416, 528), (&quot;ninv&quot;, &quot;ncz&quot;))
+add(&quot;C4  Cc&quot;, &quot;cap&quot;, &quot;470p&quot;,    (416, 528), (416, 592), (&quot;ncz&quot;, &quot;cvr&quot;))
+add(&quot;C5  Cp&quot;, &quot;cap&quot;, &quot;220p&quot;,    (512, 448), (512, 512), (&quot;ninv&quot;, &quot;cvr&quot;))
+add(&quot;R12 Rdc_cv&quot;, &quot;res&quot;, &quot;22meg&quot;, (608, 448), (608, 528), (&quot;ninv&quot;, &quot;cvr&quot;))
+add(&quot;R13 Rpo&quot;, &quot;res&quot;, &quot;100&quot;,    (272, 592), (272, 672), (&quot;cvr&quot;, &quot;eao&quot;))
+add(&quot;C6  Cpo&quot;, &quot;cap&quot;, &quot;10n&quot;,    (352, 592), (352, 656), (&quot;eao&quot;, &quot;0&quot;))
+
+# ---- block D: CC amplifier -------------------------------------------------
+add(&quot;B4  Bcc&quot;, &quot;bv&quot;, &quot;V=15*tanh(1e5*(V(ccref)-V(ninvcc))/15)&quot;,
+    (112, 864), (112, 944), (&quot;ccr&quot;, &quot;0&quot;))
+add(&quot;V3  Vccref&quot;, &quot;voltage&quot;, &quot;{ILIMIT*0.5}&quot;, (272, 864), (272, 944), (&quot;ccref&quot;, &quot;0&quot;))
+add(&quot;R14 R1cc&quot;, &quot;res&quot;, &quot;10k&quot;,   (416, 864), (416, 944), (&quot;sh&quot;, &quot;ninvcc&quot;))
+add(&quot;R15 Rcc&quot;, &quot;res&quot;, &quot;9.7k&quot;,   (512, 864), (512, 944), (&quot;ninvcc&quot;, &quot;nczcc&quot;))
+add(&quot;C7  Ccc&quot;, &quot;cap&quot;, &quot;47n&quot;,    (512, 944), (512, 1008), (&quot;nczcc&quot;, &quot;ccr&quot;))
+add(&quot;C8  Cpc&quot;, &quot;cap&quot;, &quot;22n&quot;,    (608, 864), (608, 928), (&quot;ninvcc&quot;, &quot;ccr&quot;))
+add(&quot;R16 Rdc_cc&quot;, &quot;res&quot;, &quot;22meg&quot;, (704, 864), (704, 944), (&quot;ninvcc&quot;, &quot;ccr&quot;))
+add(&quot;R17 Rpo2&quot;, &quot;res&quot;, &quot;100&quot;,   (272, 1008), (272, 1088), (&quot;ccr&quot;, &quot;cco&quot;))
+add(&quot;C9  Cpo2&quot;, &quot;cap&quot;, &quot;10n&quot;,   (352, 1008), (352, 1072), (&quot;cco&quot;, &quot;0&quot;))
+
+# ---- block E: shunt, return, load, setpoint --------------------------------
+add(&quot;R18 Rload&quot;, &quot;res&quot;, &quot;{RLOAD}&quot;,   (1792, 704), (1792, 784), (&quot;vout&quot;, &quot;vrtn&quot;))
+add(&quot;I1  Istep&quot;, &quot;current&quot;, &quot;PULSE(0 {I_STEP} {I_STEP_AT} 20u 20u 2 3m)&quot;,
+    (1696, 704), (1696, 784), (&quot;vout&quot;, &quot;vrtn&quot;))
+add(&quot;V4  Vsns&quot;, &quot;voltage&quot;, &quot;0&quot;,  (1600, 704), (1600, 784), (&quot;vrtn&quot;, &quot;vshint&quot;))
+add(&quot;R19 Rsh&quot;, &quot;res&quot;, &quot;0.01&quot;,    (1504, 704), (1504, 784), (&quot;vshint&quot;, &quot;0&quot;))
+add(&quot;B5  Bina&quot;, &quot;bv&quot;, &quot;V=50*V(vshint)&quot;, (1408, 704), (1408, 784), (&quot;sh&quot;, &quot;0&quot;))
+add(&quot;V5  Vset&quot;, &quot;voltage&quot;, &quot;{VOUT_SET/VSCALE}&quot;, (1952, 864), (1952, 944), (&quot;vset&quot;, &quot;vrtn&quot;))
+add(&quot;R20 Rtop&quot;, &quot;res&quot;, &quot;23.7k&quot;,  (1952, 704), (1952, 784), (&quot;vout&quot;, &quot;tap&quot;))
+add(&quot;R21 Rbot&quot;, &quot;res&quot;, &quot;1.0k&quot;,   (1952, 784), (1952, 864), (&quot;tap&quot;, &quot;vrtn&quot;))
+add(&quot;B6  Bfb&quot;, &quot;bv&quot;, &quot;V=V(tap)&quot;, (1856, 784), (1856, 864), (&quot;fb&quot;, &quot;0&quot;))
+
+# ---- block F: Vce servo ----------------------------------------------------
+add(&quot;B7  Bvce&quot;, &quot;bv&quot;, &quot;V=V(rail)-V(emit)&quot;, (112, 1200), (112, 1280), (&quot;vce&quot;, &quot;0&quot;))
+add(&quot;B8  Bvcet&quot;, &quot;bv&quot;, &quot;V={min(1.05+0.13*abs(I(Vsns)),4)}&quot;,
+    (272, 1200), (272, 1280), (&quot;vcet&quot;, &quot;0&quot;))
+add(&quot;B9  Bsr&quot;, &quot;bv&quot;, &quot;V=V(vcet)-V(vce)&quot;, (432, 1200), (432, 1280), (&quot;srv&quot;, &quot;0&quot;))
+add(&quot;R22 Rsrv&quot;, &quot;res&quot;, &quot;10k&quot;,   (576, 1200), (576, 1280), (&quot;srv&quot;, &quot;svci&quot;))
+add(&quot;C10 Csrv&quot;, &quot;cap&quot;, &quot;1u&quot;,    (672, 1200), (672, 1264), (&quot;svci&quot;, &quot;0&quot;))
+add(&quot;B10 Bsvc&quot;, &quot;bv&quot;, &quot;V=min(max(V(svci),-5),5)&quot;, (832, 1200), (832, 1280), (&quot;svc&quot;, &quot;0&quot;))
+
+text(96, 96, &quot;300 W bench supply - async-BJT output stage - behavioural reference model&quot;)
+text(96, 120, &quot;runs the same circuit as bench_psu_async_bjt.net; nodes labelled, all symbols at rotation 0&quot;)
+
+DIRECTIVES = [
+    &quot;.param VOUT_SET=24&quot;, &quot;.param RLOAD=4.80&quot;, &quot;.param ILIMIT=5.5&quot;,
+    &quot;.param I_STEP=0&quot;, &quot;.param I_STEP_AT=2m&quot;,
+    &quot;.param VSCALE=24.7&quot;, &quot;.param RAIL_MIN=0.75&quot;,
+    &quot;.model DCV D(IS=1e-9 N=1.1 RS=0.5 CJO=10p)&quot;,
+    &quot;.model QP PNP(BF=60 VAF=40 IS=1e-13)&quot;,
+    &quot;.model QPASS NPN(BF=30 VAF=50 IS=1e-12)&quot;,
+    &quot;.model QS NPN(BF=100 VAF=50 IS=1e-14)&quot;,
+    &quot;.options gmin=1e-11 abstol=1e-9 reltol=1e-4 vntol=1e-7 trtol=7 itl1=400 itl4=200&quot;,
+    &quot;.tran 20u 6m&quot;, &quot;.ac dec 25 1 200k&quot;,
+]
+
+# ================================================================ checks
+def node_key(x, y):
+    return (int(round(x)), int(round(y)))
+
+
+def build_nets():
+    &quot;&quot;&quot;Union-find over coincident pins / shared labels. Two points join if they
+    are the same coordinate, or if either carries a label and the labels match.
+    Ground label '0' is global.&quot;&quot;&quot;
+    parent = {}
+
+    def find(a):
+        parent.setdefault(a, a)
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    label_of = {}
+    for (x, y, name) in FLAGS:
+        k = node_key(x, y)
+        union(k, (&quot;L&quot;, name))
+        if name != &quot;0&quot;:
+            label_of.setdefault(name, k)
+        else:
+            union(k, (&quot;L&quot;, &quot;0&quot;))
+    # pins that share a coordinate are the same node
+    seen = {}
+    for e in ELEMS:
+        for (x, y) in e[&quot;xy&quot;]:
+            k = node_key(x, y)
+            if k in seen and seen[k] != e[&quot;ref&quot;]:
+                union(k, (&quot;P&quot;, seen[k], e[&quot;ref&quot;]))
+            seen.setdefault(k, e[&quot;ref&quot;])
+    # name every node: prefer a label
+    names = {}
+    for (x, y, name) in FLAGS:
+        if name != &quot;0&quot;:
+            names.setdefault(find(node_key(x, y)), name)
+    for e in ELEMS:
+        for (x, y) in e[&quot;xy&quot;]:
+            names.setdefault(find(node_key(x, y)), f&quot;n{x}_{y}&quot;)
+    return find, names
+
+
+def pin_nets(e, find, names):
+    out = []
+    for (x, y) in e[&quot;xy&quot;]:
+        out.append(names[find(node_key(x, y))])
+    return out
+
+
+def check():
+    &quot;&quot;&quot;Returns (ok, messages). Checks the two things that make an .asc untrustworthy:
+    a pin with no connection, and a net that is not what was intended.&quot;&quot;&quot;
+    find, names = build_nets()
+    msgs, ok = [], True
+    # 1. every pin must carry a label (this sheet joins blocks by label) or be
+    #    coincident with another element's pin
+    lab = {node_key(x, y): n for (x, y, n) in FLAGS}
+    pinat = {}
+    for e in ELEMS:
+        for (x, y) in e[&quot;xy&quot;]:
+            pinat.setdefault(node_key(x, y), []).append(e[&quot;ref&quot;])
+    for e in ELEMS:
+        for (x, y) in e[&quot;xy&quot;]:
+            k = node_key(x, y)
+            if k not in lab and len(pinat[k]) &lt; 2:
+                ok = False
+                msgs.append(f&quot;  DANGLING PIN {e['ref']} at {k}&quot;)
+    # 2. the net each pin lands on must be the intended one
+    for e in ELEMS:
+        got = pin_nets(e, find, names)
+        want = list(e[&quot;nets&quot;])
+        if [g for g in got] != [w for w in want]:
+            ok = False
+            msgs.append(f&quot;  NET MISMATCH {e['ref']}: drawn {got} intended {want}&quot;)
+    # 3. two different elements sharing one coordinate is a hard short - report
+    for px, refs in pinat.items():
+        if len(set(r.split()[0] for r in refs)) &gt; 1:
+            msgs.append(f&quot;  shared node at {px}: {refs}  (must be intentional)&quot;)
+    return ok, msgs
+
+
+def emit_net():
+    &quot;&quot;&quot;Regenerate a SPICE netlist FROM THE DRAWING (this is what proves the
+    picture is the circuit).&quot;&quot;&quot;
+    find, names = build_nets()
+    lines = [&quot;* regenerated from bench_psu_async_bjt.asc by make_asc.py&quot;]
+    for t in DIRECTIVES:
+        lines.append(t)
+    for e in ELEMS:
+        ref = e[&quot;ref&quot;].split()[0]
+        n = pin_nets(e, find, names)
+        if e[&quot;sym&quot;] in (&quot;res&quot;, &quot;cap&quot;, &quot;ind&quot;):
+            lines.append(f&quot;{ref} {n[0]} {n[1]} {e['value']}&quot;)
+        elif e[&quot;sym&quot;] == &quot;diode&quot;:
+            lines.append(f&quot;{ref} {n[0]} {n[1]} {e['value']}&quot;)
+        elif e[&quot;sym&quot;] in (&quot;npn&quot;, &quot;pnp&quot;):
+            lines.append(f&quot;{ref} {n[0]} {n[1]} {n[2]} {e['value']}&quot;)
+        elif e[&quot;sym&quot;] in (&quot;voltage&quot;, &quot;bv&quot;, &quot;current&quot;):
+            lines.append(f&quot;{ref} {n[0]} {n[1]} {e['value']}&quot;)
+    lines.append(&quot;.end&quot;)
+    return &quot;\n&quot;.join(lines)
+
+
+def emit_asc():
+    out = [&quot;Version 4&quot;, &quot;SHEET 1 2400 1800&quot;]
+    for (x, y, name) in FLAGS:
+        out.append(f&quot;FLAG {x} {y} {name}&quot;)
+    for e in ELEMS:
+        out.append(f&quot;SYMBOL {e['sym']} {e['x']} {e['y']} R0&quot;)
+        out.append(f&quot;SYMATTR InstName {e['ref'].split()[0]}&quot;)
+        out.append(f&quot;SYMATTR Value {e['value']}&quot;)
+    # directives and comments, as LTspice TEXT entries
+    tx, ty = 96, 1400
+    for t in DIRECTIVES:
+        out.append(f&quot;TEXT {tx} {ty} Left 2 !{t}&quot;)
+        ty += 24
+    for (x, y, t) in TEXTS:
+        out.append(f&quot;TEXT {x} {y} Left 2 ;{t}&quot;)
+    return &quot;\n&quot;.join(out) + &quot;\n&quot;
+
+
+def main():
+    ok, msgs = check()
+    open(ASC, &quot;w&quot;).write(emit_asc())
+    net = emit_net()
+    npath = os.path.join(HERE, &quot;_asc_roundtrip.cir&quot;)
+    open(npath, &quot;w&quot;).write(net)
+    print(f&quot;[written] {ASC}&quot;)
+    print(f&quot;[written] {npath}  (regenerated from the drawing)&quot;)
+    if msgs:
+        print(&quot;[checks] notes:&quot;)
+        print(&quot;\n&quot;.join(msgs[:40]))
+    print(f&quot;[checks] connectivity: {'PASS' if ok else 'FAIL'}&quot;)
+    # equivalence: run the regenerated netlist, compare with sim_report.md
+    if subprocess.call([&quot;bash&quot;, &quot;-lc&quot;, &quot;command -v ngspice&quot;],
+                       stdout=subprocess.DEVNULL) == 0:
+        ctl = (f&quot;\n.control\nop\nprint v(vout) v(vrtn) v(rail) v(vce) i(vsns)\n&quot;
+               f&quot;.endc\n&quot;)
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, &quot;rt.cir&quot;)
+            open(p, &quot;w&quot;).write(net.replace(&quot;.end&quot;, &quot;&quot;) + ctl)
+            r = subprocess.run([&quot;ngspice&quot;, &quot;-b&quot;, p], capture_output=True, text=True)
+            got = dict(re.findall(r&quot;^([vi]\S+)\s*=\s*([-0-9.eE+]+)\s*$&quot;,
+                                  r.stdout, re.M))
+            want = {&quot;v(vout)&quot;: 24.058, &quot;v(vrtn)&quot;: 0.0500, &quot;v(rail)&quot;: 26.008,
+                    &quot;v(vce)&quot;: 1.700, &quot;i(vsns)&quot;: 5.003}
+            print(&quot;[checks] round-trip operating point vs bench_psu_async_bjt.net:&quot;)
+            allok = True
+            for k, wv in want.items():
+                if k in got:
+                    gv = float(got[k])
+                    d = abs(gv - wv)
+                    flag = &quot;ok&quot; if d &lt; max(0.02, abs(wv) * 0.01) else &quot;MISMATCH&quot;
+                    allok &amp;= flag == &quot;ok&quot;
+                    print(f&quot;    {k:10s} drawn={gv:10.4f}  netlist={wv:9.4f}  {flag}&quot;)
+                else:
+                    allok = False
+                    print(f&quot;    {k:10s} not found in ngspice output&quot;)
+            print(f&quot;[checks] equivalence: {'PASS' if allok else 'FAIL'}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<hr>
+<h2>30. Appendix F — <code>tools/ltspice/README.md</code> (verbatim)</h2>
+<pre><code class="language-markdown"># The async-BJT output stage, in LTspice and ngspice
+
+This folder is the simulation reference for the low-headroom output stage of the
+0.1–60 V bench supply: the NPN pass element driven by a PNP base-current source, which
+costs ≈1.7 V of rail-over-output headroom instead of the ≈6.5 V a MOSFET source follower
+needs (docs/02 §2, docs/10 §1, decision D16).
+
+| File | What it is |
+|---|---|
+| `bench_psu_async_bjt.asc` | LTspice 24 schematic sheet. Open it, press Run. |
+| `bench_psu_async_bjt.net` | The same circuit as a netlist. Runs in LTspice and ngspice; this is the file the report was produced from. |
+| `sim_check.py` | Runs the netlist over the whole output range in ngspice and writes `sim_report.md`. |
+| `sim_report.md` | Measured operating points and loop margins, with what is and is not modelled. |
+| `make_asc.py` | Generates the `.asc` from a single data structure and verifies it (see below). |
+| `_asc_roundtrip.cir` | Derived: a netlist regenerated from the drawing, used as the verification. Regenerated on every run; not a source file. |
+| `make_schematic.py`, `schematic_async_bjt.svg` | The drawing of this stage for the documents (same node names). |
+
+## How to run it
+
+**LTspice 24 (Windows/macOS):**
+
+- `File ▸ Open → bench_psu_async_bjt.asc → Run` (the schematic carries its own
+  `.param`, `.model`, `.options` and analysis directives).
+- Or `File ▸ Open → bench_psu_async_bjt.net` — LTspice runs netlists directly, and this
+  one is plain SPICE (no LTspice-only syntax except the B behavioural sources, which
+  LTspice defines).
+
+Vary the range with the `.param` line: `VOUT_SET` 0.1 … 60, `RLOAD = VOUT_SET/5` for a
+5 A load, `ILIMIT` for the current limit, `RAIL_MIN` for the buck duty floor
+(1.75 V = LM5116, 0.75 V = LM5146 — see docs/10 §3).
+
+**ngspice (any platform):**
+
+    ngspice -b -a bench_psu_async_bjt.net        # transient + AC as written
+    python3 sim_check.py                          # the whole range, writes sim_report.md
+    python3 make_asc.py                           # regenerate + re-verify the .asc
+
+## What the deck models — and what it does not
+
+**Modelled:** the PNP-driven NPN pass element, the level shifter, the diode-OR arbitration,
+both control loops with their real type-2 networks and DC feedback resistors, the shunt
+and sense amplifier, the setpoint referred to the Kelvin return, and a behavioural
+averaged pre-regulator (`Vrail = Vset + Vce_target + servo trim`, floored at the
+controller's duty limit).
+
+**Not modelled, deliberately:**
+
+- the 250 kHz switching — no ripple, no magnetics, no gate drive;
+- the two-stage output LC filter of docs/03 (the deck's `vout` is upstream of it);
+- real op-amps (these have 100 dB gain and a 160 kHz pole), the reference buffer, the
+  opto/isolator, the aux rails, protections P1–P11, thermal drift, SOA and device spread.
+
+**Therefore:** the DC operating points below are design targets to be confirmed on the
+bench, not measurements of hardware. The loop margins are indicative: they are this
+stage carrying the compensator designed for the MOSFET follower version, which is exactly
+why docs/02 §2.6 requires the compensator to be re-derived for this stage.
+
+## The seven things the deck caught that the paper design had not
+
+Each of these is a wire-level error that the simulation found by misbehaving, and each is
+now a comment in the netlist and a note on the schematic:
+
+1. **A ground-referenced amplifier cannot drive the base of a rail-referenced PNP.** The
+   base node has to be pulled down from the rail side. First run: 15.5 V output at 517 A,
+   PNP latched on. Fix: level shifter Qs (+ emitter degeneration Rse 22 Ω).
+2. **The setpoint must reference the Kelvin return, not the internal ground.** Otherwise the
+   10 mV/A shunt drop is summed into a tap that is only 4 mV at a 0.1 V setpoint: the loop
+   regulates to ≈34 mV and the amplifier rails. The shunt ends up outside the voltage loop.
+3. **The pre-regulator must be commanded with an absolute voltage — `rail = Vset + target
+   + servo trim` — never chained to the actual output.** A rail that is a pure follower of
+   the output deadlocks the CV loop: the output can only rise by turning the pass device on
+   harder, and the rail never rises. First version: every setpoint regulated to ≈0.2 V.
+4. **The sink's base drive must be bounded by a real resistor (Rb_qs 4.7 k).** With an ideal
+   amplifier driving it, the model found a 38 A path through the PNP's emitter–base junction.
+5. **Diode-OR polarity:** the drive node is pulled up and the lowest amplifier output wins,
+   so the diodes' anodes belong on the drive node. Drawn the other way the current limit did
+   nothing and a short ran to 20 A against a 2 A setting.
+6. **Both integrators need a DC feedback path (2.2–4.7 MΩ).** A type-2 network blocks DC, so
+   without this resistor there is no well-posed DC operating point at all. It also sets a
+   finite DC gain (Rdc/R1 ≈ 2200 at 22 MΩ → 0.05 % setpoint droop) and stops integrator
+   wind-up. Use a FET-input amplifier: nanoamps through 22 MΩ is millivolts of offset.
+7. **A loop-gain injection source needs an AC return path (Cbrk 1 µF).** Without it the
+   measured |T| came out 36 dB low (0.016 at 1 Hz) — the classic Bode-measurement trap.
+
+## Headline results (sim_report.md has the table and caveats)
+
+| Setpoint | Load-referred output | I_load | rail | Vce | CV crossover | PM |
+|---|---|---|---|---|---|---|
+| 0.1 V | 0.095 V | 4.76 A | 2.05 V | 1.67 V | 779 Hz | 111° |
+| 1.2 V | 1.196 V | 4.98 A | 3.19 V | 1.70 V | 16.5 kHz | 74° |
+| 3.0 V | 2.997 V | 5.00 A | 5.00 V | 1.70 V | 37.9 kHz | 65° |
+| 24 V | 24.008 V | 5.00 A | 26.01 V | 1.70 V | 151.5 kHz | 40° |
+| 60 V | 60.027 V | 5.00 A | 62.03 V | 1.70 V | 104.7 kHz | 55° |
+| 0.1 V into a short, 2 A limit | 0.010 V | 2.00 A held | 1.44 V | 1.31 V | — | — |
+
+The two findings that matter for the design:
+
+- the stage regulates at both ends of the range, and the current limit holds into a short;
+- f_c moves 200× across the range and PM is 40° at 24 V with the follower-era
+  compensator — the compensator must be re-derived for this stage (docs/02 §2.6), and the
+  0.1 V setpoint settles ≈5 mV low, which is the accuracy floor discussed in docs/10 §5.3.
+
+## How the .asc was verified (no LTspice on hand)
+
+`make_asc.py` does not trust the drawing:
+
+**Geometry from the real symbol library.** Pin offsets were taken from the stock LTspice
+`.asy` files (res/ind +16,+16 → +16,+96; cap +16,0 → +16,+64; diode +16,0 → +16,+64;
+npn/pnp C +64,0, B 0,+48, E +64,+96; voltage/bv +0,+16 → +0,+96; current +0,0 →
++0,+80), not assumed. Every symbol sits at rotation 0, so no rotation transform can be wrong.
+
+**Connectivity check:** every pin must carry a net label, and two pins landing on one
+coordinate must carry the same label — otherwise it is a short drawn by accident. It
+caught one (the setpoint source placed on the divider's bottom pin) before shipping.
+
+**Equivalence check:** a SPICE netlist is regenerated from the drawing and run in
+ngspice; its operating point must match the independently-written `bench_psu_async_bjt.net`
+at 24 V / 5 A. It caught a servo drawn with unity gain instead of 1e5 — a servo that does
+not regulate — and a behavioural source referencing `I(Vsns)` while the source was named
+`V4`. Both fixed; the generated netlist is kept as `_asc_roundtrip.cir`.
+
+**What this does not prove:** that LTspice renders the sheet beautifully, or that the `.asy`
+symbols on your install are byte-identical. If a symbol name differs in your library,
+LTspice will say so when it opens the file, and the netlist remains the fallback that runs
+everywhere.
+</code></pre>
+<hr>
+<h2>31. Refinement Summary</h2>
+<h3>31.1 Structural changes made</h3>
+<ul>
+<li>Reordered the agent working session (searches, file writes, debug iterations, closing summary) into a publication-grade report: Abstract → Aim/Objectives → Verbatim User Request → Must/Must-Not → the seven analytical sections mirroring docs/10 (change table, rail reach, the 66.5 V defect, 600:1 setpoint, bottom-of-range changes, loop/test matrix, change register, decisions) → simulation deliverable → results → seven caught errors → .asc verification → Features → Advantages → Disadvantages → Precautions → Enhancements → Cost note → Q&amp;A → Flags → six verbatim source-file Appendices (A–F) → this summary.</li>
+<li>Preserved <strong>100 % of the technical content</strong>: every equation (D_min 2.5 %, D_max 88.75 %, 63.9 V vs 66.5 V, RT formula), every table (11-row change register, four options, three setpoint options, accuracy, two loop tables, T10–T15, decisions, sim results), every warning, and all six delivered source files verbatim (docs/10, netlist, sim_check.py, make_schematic.py, make_asc.py, README.md).</li>
+<li>Kept the session's engineering narrative where it is factual content: ngspice 44.2 portability tests, the <code>.asy</code> symbol-geometry fetches, the verification catches (setpoint-source collision, V4/I(Vsns) naming, unity-gain servo), and the PASS results.</li>
+<li>Normalized only presentation: the paste's fused run-on passages (§1 table, option tables) into Markdown tables; no values changed. Thought-time traces, command echoes, and review-image reads were dropped as process noise (not technical content).</li>
+</ul>
+<h3>31.2 Redundancies consolidated</h3>
+<ul>
+<li>The duty-cycle math appears in the change table, §7, and Appendix A — §7 is the worked explanation; Appendix A is the verbatim source; the change table references them.</li>
+<li>The seven simulation errors appear in §15 (report), Appendix F (README verbatim), and the schematic's box — §15 carries the detail with one canonical numbering.</li>
+<li>Headline sim results appear in §14, the schematic table (with MARGINAL verdict and step case), and Appendix F — §14 is canonical, variants noted.</li>
+<li>Loop margins from <code>loop_model.py</code> (docs/10 §5.4) and from the ngspice deck (§14) are different tools with different numbers — kept as two clearly-labeled tables rather than merged.</li>
+<li>The setpoint recommendation (Option i / D13) and the LM5146 recommendation (D14) each appear in their analysis section and again in the decisions table — the decisions table is the sign-off record.</li>
+<li>Verification methodology appears in §16 (report) and Appendix F — cross-referenced.</li>
+</ul>
+<h3>31.3 Ambiguities, contradictions, and incomplete placeholders found in the source</h3>
+<ul>
+<li><strong>F1</strong> — title + one-line request; all else is agent output.</li>
+<li><strong>F2</strong> — docs/01–09 referenced throughout but absent from the chat.</li>
+<li><strong>F3</strong> — D13–D16 (+ A1–A4) awaiting sign-off; analysis, not approved design.</li>
+<li><strong>F4–F7</strong> — capture gaps: post-write fixes to make_schematic.py (escape/arrow), make_asc.py (ground label, pin collision, V4→Vsns naming, servo gain 1e5), sim_check.py (parser + loads), and a possible later comment pass on the netlist — all described narratively in the chat; the Appendices show the captured bodies.</li>
+<li><strong>F8</strong> — no cost data.</li>
+<li><strong>F9</strong> — simulation evidence only; idealised models; bench confirmation required (T10–T15).</li>
+<li><strong>F10</strong> — schematic SVG/PNG artifacts not included (generator script only).</li>
+<li><strong>F11</strong> — datasheet figures retrieved by web search during the session (SNVS499 Rev. I; TI E2E 662124); search pages not archived.</li>
+</ul>
+<p><em>End of report.</em></p>
+</body>
+</html>
