@@ -469,7 +469,7 @@ def build_xlsx(md_text: str, out: Path):
                     row += 1
                 row += 1  # spacer
             elif kind == "code":
-                for line in block[1].split("\n"):
+                for line in block[2].split("\n"):
                     c = ws.cell(row=row, column=1, value=line)
                     c.font = mono
                     c.alignment = Alignment(wrap_text=False, vertical="top")
