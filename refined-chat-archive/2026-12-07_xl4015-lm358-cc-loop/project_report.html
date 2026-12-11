@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XL4015 / LM358 Buck Module — Constant Current (CC) Regulation Loop — Project Report</title>
+<style>
+@font-face { font-family: 'DejaVu'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans.ttf'); }
+@font-face { font-family: 'DejaVu'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSans-Bold.ttf'); }
+@font-face { font-family: 'DejaVuMono'; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono.ttf'); }
+@font-face { font-family: 'DejaVuMono'; font-weight: bold; src: url('/home/user/MY-WORK/.pdf-fonts/DejaVuSansMono-Bold.ttf'); }
+
+@page { size: A4; margin: 1.4cm 1.3cm 1.5cm 1.3cm; }
+
+body {
+  font-family: 'DejaVu', 'Segoe UI', Arial, sans-serif;
+  font-size: 9.5pt; line-height: 1.45; color: #1c1c1c;
+  max-width: 19cm; margin: 0 auto; padding: 18px;
+}
+h1 { font-size: 19pt; color: #123a6b; line-height: 1.25; margin: 0 0 8px 0;
+     border-bottom: 2.5px solid #123a6b; padding-bottom: 8px; }
+h2 { font-size: 13.5pt; color: #14508f; margin: 20px 0 8px 0;
+     border-bottom: 1px solid #c5d6ea; padding-bottom: 4px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1c5e9e; margin: 14px 0 6px 0; page-break-after: avoid; }
+p  { margin: 5px 0; text-align: justify; }
+ul, ol { margin: 5px 0 8px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+strong { color: #0f2f57; }
+code { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 8.5pt;
+       background: #eef1f5; padding: 0 2px; }
+pre { font-family: 'DejaVuMono', 'Courier New', monospace; font-size: 7.6pt;
+      background: #f4f6f8; border: 0.7px solid #d4dbe4; border-left: 3px solid #14508f;
+      padding: 7px 8px; white-space: pre-wrap; word-wrap: break-word;
+      page-break-inside: avoid; line-height: 1.3; }
+pre code { background: none; padding: 0; font-size: 7.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px 0;
+        font-size: 8.3pt; page-break-inside: avoid; }
+th { background: #dce7f4; color: #0f2f57; border: 0.7px solid #8fa8c4;
+     padding: 4px 6px; text-align: left; }
+td { border: 0.7px solid #aebfd4; padding: 3.6px 6px; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f9fc; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #fff8e6;
+             border-left: 3px solid #e0a800; color: #4a3c10; }
+hr { border: none; border-top: 1px solid #ccd6e2; margin: 16px 0; }
+a { color: #14508f; }
+</style>
+</head>
+<body>
+<h1>XL4015 / LM358 Buck Module — Constant Current (CC) Regulation Loop — Project Report</h1>
+<p><strong>Document type:</strong> Publication-grade technical report refined from a complete chat
+<strong>Domain:</strong> DC-DC buck converters · constant-current/constant-voltage (CC/CV) regulation · op-amp comparator control
+<strong>Source:</strong> User-pasted chat — "buck" (responder: Max)
+<strong>Refined:</strong> 2026-12-07</p>
+<hr>
+<h2>1. Abstract</h2>
+<p>This report presents the <strong>exact circuit schematic and voltage values for the Constant Current (CC) regulation loop used on the XL4015 / LM358 buck module</strong>. A <strong>1.25 V reference rail</strong> (from the XL4015 FB/Ref) is scaled by a fixed resistor <strong>R_ref</strong> to feed the high side of a <strong>10 kΩ CC potentiometer</strong>; the pot's wiper delivers the adjustable setpoint <strong>V_set (0.00 V – 0.25 V)</strong> to the <strong>LM358 comparator's non-inverting input (Pin 3, +)</strong>, while a <strong>0.05 Ω shunt resistor</strong> develops <strong>V_sense (0.00 V – 0.25 V)</strong> from the output current at the inverting input (Pin 2, −). The comparator output (Pin 1) passes through a <strong>blocking diode</strong> into the <strong>XL4015 Feedback (FB) pin</strong>: below the setpoint the diode blocks and the module stays in <strong>Constant Voltage mode</strong>; at or above the setpoint the output goes HIGH (&gt; 1.25 V), the XL4015 sees FB &gt; 1.25 V, immediately narrows its PWM, and forces the output voltage down until <strong>V_sense exactly equals V_set</strong> — a hard <strong>0 A to 5 A current limit</strong> (0.05 Ω × 5 A = 0.25 V), adjustable with the pot's brass screw. Every node voltage, equation, and control-state statement from the source is preserved; open items (unquantified R_ref, unspecified diode/LM358 supply, pot-range tension) are flagged in §17.</p>
+<hr>
+<h2>2. Aim and Objectives</h2>
+<h3>2.1 Aim</h3>
+<p>To document <strong>exactly</strong> how the Constant Current regulation loop of the XL4015 / LM358 buck module works — the schematic, the voltage at every pin/node, the mathematical proof of the limits, and the comparator's control action — so the CC behavior is fully understood and verifiable.</p>
+<h3>2.2 Objectives</h3>
+<ol>
+<li>Present the exact CC-loop schematic (reference rail → pot → LM358 comparator → diode → XL4015 FB; shunt from output to GND).</li>
+<li>Give the voltage value range at each pin/node with how it is created.</li>
+<li>Prove the limits mathematically (V = I × R on the 0.05 Ω shunt; pot end-stop voltages).</li>
+<li>Explain both control states: normal Constant Voltage operation and current-limit takeover.</li>
+</ol>
+<hr>
+<h2>3. Originating User Question (verbatim)</h2>
+<p><strong>Chat title:</strong> "buck"</p>
+<p>The chat is a single technical answer (responder: <strong>Max</strong>) with no separate question text beyond the title — it addresses the CC regulation loop of an XL4015 / LM358 buck module (Flag F1).</p>
+<p><strong>Opening statement (verbatim):</strong> "Here is the exact circuit schematic and voltage values for the Constant Current (CC) regulation loop used on this XL4015 / LM358 buck module."</p>
+<hr>
+<h2>4. Requirement Statement — Must / Must Not</h2>
+<h3>4.1 Must</h3>
+<ul>
+<li>The loop must sense output current across a <strong>0.05 Ω shunt</strong> (V = I × R).</li>
+<li>The setpoint must be adjustable from <strong>0.00 V to 0.25 V</strong> at the LM358 Pin 3 (+) via a <strong>10 kΩ</strong> CC pot (brass screw).</li>
+<li>The current limit must map to <strong>0 A (0.00 V) … 5 A (0.25 V)</strong>.</li>
+<li>The comparator output must reach the <strong>XL4015 FB pin through a diode</strong> so it can only <em>add</em> signal, never drag FB low.</li>
+<li>When the limit is reached, the XL4015 must reduce PWM until <strong>V_sense exactly equals V_set</strong>.</li>
+</ul>
+<h3>4.2 Must Not</h3>
+<ul>
+<li>Must <strong>not</strong> interfere with regulation while below the setpoint — the blocking diode must prevent signal transmission when the LM358 output is LOW (0 V), leaving the XL4015 in <strong>Constant Voltage Mode</strong>.</li>
+<li>Must <strong>not</strong> exceed the documented 5 A maximum limit (0.25 V across 0.05 Ω).</li>
+</ul>
+<hr>
+<h2>5. System Architecture — Exact Schematic Diagram</h2>
+<h3>5.1 Schematic (verbatim from the source)</h3>
+<pre><code class="language-text">  1.25V Reference Rail (from XL4015 FB / Ref)
+          │
+          ├───[ Resistor R_ref ]─── (Limits max adjustment range)
+          │
+          ▼
+   ┌─────────────┐
+   │ High Pin (3)│  &lt;--- High Voltage Side of Pot (~0.25V to 0.5V)
+   │             │
+   │  CC POT     │─── Wiper Pin (2) ───┐ (Adjustable V_ref: 0V to 0.25V)
+   │  (10kΩ)     │                     │
+   │             │                     │
+   │ Low Pin  (1)│                     │
+   └─────────────┘                     │
+          │                            │
+         GND                           │
+                                       │
+                                       ▼
+                              ┌─────────────────┐
+                              │  LM358 Op-Amp   │
+                              │   (Comparator)  │
+                              │                 │
+    V_ref (Set Voltage) ─────&gt;│   Pin 3 (+)     │
+                              │                 │  Output (Pin 1)
+                              │                 ├───────[ Diode ]─────&gt; To XL4015
+    V_sense (Shunt) ─────────&gt;│   Pin 2 (-)     │                       FB Pin
+                              └─────────────────┘
+                                       ▲
+                                       │
+                                       │
+  Output Current (I_out) ───&gt; [ Shunt Resistor ] ───&gt; GND
+                               (R_shunt = 0.05Ω)
+</code></pre>
+<h3>5.2 Block Roles</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Role (from source)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.25 V Reference Rail</td>
+<td>Source rail (from XL4015 FB / Ref) for the adjustment network</td>
+</tr>
+<tr>
+<td>R_ref (fixed resistor)</td>
+<td>Scales the rail down and <strong>limits the maximum adjustment range</strong></td>
+</tr>
+<tr>
+<td>CC POT (10 kΩ)</td>
+<td>Adjustable divider: Pin 3 high (~0.25–0.50 V), Pin 1 to GND, Pin 2 wiper → setpoint 0–0.25 V, adjusted by brass screw</td>
+</tr>
+<tr>
+<td>LM358 (comparator)</td>
+<td>Compares V_set (Pin 3, +) against V_sense (Pin 2, −); output on Pin 1</td>
+</tr>
+<tr>
+<td>Blocking diode</td>
+<td>One-way gate from Pin 1 to the XL4015 FB pin — blocks when output is LOW</td>
+</tr>
+<tr>
+<td>Shunt resistor (0.05 Ω)</td>
+<td>Converts output current into V_sense (V = I × R)</td>
+</tr>
+<tr>
+<td>XL4015</td>
+<td>Buck regulator whose FB &gt; 1.25 V triggers PWM narrowing (current limit)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>6. Apparatus</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Specification (from source)</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buck regulator</td>
+<td><strong>XL4015</strong></td>
+<td>Main power stage; FB pin receives CC correction through the diode</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td><strong>1.25 V</strong> rail (XL4015 FB/Ref)</td>
+<td>Sets the adjustment chain's input</td>
+</tr>
+<tr>
+<td>Fixed resistor</td>
+<td><strong>R_ref</strong> (value not given — Flag F4)</td>
+<td>Scales reference; limits max adjustment range</td>
+</tr>
+<tr>
+<td>Potentiometer</td>
+<td><strong>CC POT, 10 kΩ</strong> with <strong>brass screw</strong></td>
+<td>Sets V_set 0–0.25 V (0–5 A)</td>
+</tr>
+<tr>
+<td>Op-amp</td>
+<td><strong>LM358</strong> used as comparator</td>
+<td>Error detector (V_set vs V_sense)</td>
+</tr>
+<tr>
+<td>Shunt resistor</td>
+<td><strong>0.05 Ω</strong></td>
+<td>Current-sense element (I_out → V_sense)</td>
+</tr>
+<tr>
+<td>Diode</td>
+<td>Type not specified (Flag F6)</td>
+<td>Blocks Pin-1 LOW from affecting FB; passes HIGH into FB</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>7. Pin Configuration and Exact Voltage Breakdown</h2>
+<h3>7.1 Voltage Table (verbatim)</h3>
+<table>
+<thead>
+<tr>
+<th>Node / Location</th>
+<th>Pin Connection</th>
+<th>Voltage Value Range</th>
+<th>How it is Created</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High Side of Pot</td>
+<td>Potentiometer Pin 3</td>
+<td>~0.25V – 0.50V</td>
+<td>Scaled down from the main 1.25V reference via a fixed resistor.</td>
+</tr>
+<tr>
+<td>Low Side of Pot</td>
+<td>Potentiometer Pin 1</td>
+<td>0.00V (GND)</td>
+<td>Connected to Circuit Ground.</td>
+</tr>
+<tr>
+<td>Pot Wiper (Reference)</td>
+<td>LM358 Pin 3 (+)</td>
+<td>0.00V to 0.25V</td>
+<td>Variable voltage adjusted by turning the brass screw.</td>
+</tr>
+<tr>
+<td>Current Sense Node</td>
+<td>LM358 Pin 2 (-)</td>
+<td>0.00V to 0.25V</td>
+<td>Generated across the 0.05Ω shunt resistor (V = I × R).</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 Connection Map</h3>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.25 V reference rail</td>
+<td>R_ref → Pot Pin 3 (high side)</td>
+</tr>
+<tr>
+<td>Pot Pin 1</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>Pot Pin 2 (wiper)</td>
+<td>LM358 Pin 3 (+) — V_ref / set voltage</td>
+</tr>
+<tr>
+<td>I_out through 0.05 Ω shunt to GND</td>
+<td>LM358 Pin 2 (−) — V_sense</td>
+</tr>
+<tr>
+<td>LM358 Pin 1 (output)</td>
+<td>Diode → XL4015 FB pin</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>8. Theory and Working Principle</h2>
+<ol>
+<li><strong>Current sensing:</strong> the output current flows through the <strong>0.05 Ω shunt</strong> to ground, developing <strong>V_sense = I × R</strong> — a direct analog of the load current (0 A → 0.00 V, 5 A → 0.25 V).</li>
+<li><strong>Setpoint generation:</strong> the 1.25 V reference is scaled by <strong>R_ref</strong> onto the pot's high side; the wiper picks off <strong>V_set between 0.00 V and 0.25 V</strong> as the brass screw is turned (counter-clockwise = 0 A limit, clockwise = 5 A limit).</li>
+<li><strong>Comparison:</strong> the LM358 acts as a comparator — V_set on (+), V_sense on (−).</li>
+<li><strong>Two-state control (source's control law):</strong>
+   - <strong>V_sense &lt; V_set — normal operation:</strong> LM358 output (Pin 1) stays <strong>LOW (0 V)</strong>; the <strong>blocking diode prevents signal transmission</strong>; the XL4015 remains in <strong>Constant Voltage Mode</strong>.
+   - <strong>V_sense ≥ V_set — current limit reached:</strong> Pin 1 goes <strong>HIGH (&gt; 1.25 V)</strong>; current flows <strong>through the diode directly into the XL4015 Feedback (FB) pin</strong>; the XL4015 detects <strong>FB &gt; 1.25 V</strong> and <strong>immediately reduces its pulse width (PWM)</strong>, forcing the output voltage down until <strong>V_sense exactly equals V_set</strong>.</li>
+</ol>
+<hr>
+<h2>9. Mathematical Proof of Voltages (verbatim, rendering normalized)</h2>
+<h3>9.1 Current Sensing (V_sense)</h3>
+<ul>
+<li>Board shunt resistor = <strong>0.05 Ω</strong></li>
+<li>At 0 A output: <code>V_sense = 0 A × 0.05 Ω = 0.00 V</code></li>
+<li>At 5 A output (Max Limit): <code>V_sense = 5 A × 0.05 Ω = 0.25 V</code></li>
+</ul>
+<h3>9.2 Potentiometer Reference Voltage (V_set)</h3>
+<ul>
+<li>Turning the pot fully <strong>counter-clockwise</strong> sets Pin 3 (+) to <strong>0.00 V</strong> (<strong>0 A limit</strong>).</li>
+<li>Turning the pot fully <strong>clockwise</strong> sets Pin 3 (+) to <strong>0.25 V</strong> (<strong>5 A limit</strong>).</li>
+</ul>
+<p><em>(The source's duplicated math-rendering fragments — e.g., "0.05 Ω 0.05Ω", "V sense ​ =0A×0.05Ω=0.00V" — were normalized to single plain equations; values unchanged — Flag F2.)</em></p>
+<hr>
+<h2>10. Operating Modes (Comparator Control States)</h2>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Condition</th>
+<th>LM358 Pin 1</th>
+<th>Diode</th>
+<th>XL4015 Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Constant Voltage (normal)</strong></td>
+<td>V_sense &lt; V_set</td>
+<td>LOW (0 V)</td>
+<td>Blocks signal transmission</td>
+<td>Remains in Constant Voltage Mode</td>
+</tr>
+<tr>
+<td><strong>Current Limit (CC)</strong></td>
+<td>V_sense ≥ Vset</td>
+<td>HIGH (&gt; 1.25 V)</td>
+<td>Passes current into FB pin</td>
+<td>Detects FB &gt; 1.25 V → immediately reduces PWM → output voltage forced down until V_sense = V_set</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Closed-loop summary:</strong> the loop holds <code>I_out × 0.05 Ω ≤ V_set</code> — i.e., <code>I_out ≤ V_set / 0.05</code>, giving <strong>0 A to 5 A</strong> as V_set sweeps 0.00 V → 0.25 V.</p>
+<hr>
+<h2>11. Features</h2>
+<ul>
+<li>Exact, node-by-node voltage table for the whole CC network (pot pins, comparator inputs, shunt node).</li>
+<li>Mathematical proof tying the 0.05 Ω shunt and pot end-stops to the 0 A / 5 A limits.</li>
+<li>Diode-isolated correction path: CC engages only at the limit, otherwise CV mode is untouched.</li>
+<li>Simple two-terminal adjustment: brass screw on a 10 kΩ pot sets the full current range.</li>
+<li>Comparator-style LM358 use with both inputs in the 0–0.25 V band (ground-referenced sense).</li>
+<li>Documented XL4015 FB threshold behavior (FB &gt; 1.25 V → PWM reduction).</li>
+</ul>
+<hr>
+<h2>12. Advantages</h2>
+<ul>
+<li><strong>Precise, auditable limits</strong> — the 5 A cap follows directly from V = I × R (5 × 0.05 = 0.25 V), matching the pot's wiper range.</li>
+<li><strong>Non-intrusive in CV mode</strong> — the blocking diode keeps the CC branch silent until the setpoint is reached, so voltage regulation is unaffected.</li>
+<li><strong>Smooth, continuous adjustment</strong> — 0–5 A via one screw (0.00–0.25 V across a 10 kΩ pot).</li>
+<li><strong>Fast takeover</strong> — the source states the XL4015 "immediately" narrows PWM once FB &gt; 1.25 V.</li>
+<li><strong>Minimal parts</strong> — reference rail, one fixed resistor, pot, LM358, shunt, diode.</li>
+<li><strong>Ground-referenced sensing</strong> — shunt to GND gives a simple 0–0.25 V sense window.</li>
+</ul>
+<hr>
+<h2>13. Disadvantages and Limitations</h2>
+<ul>
+<li><strong>Hard 5 A ceiling</strong> — the documented range stops at 5 A (0.25 V across 0.05 Ω); higher currents need a different shunt/setpoint (not covered in the source).</li>
+<li><strong>R_ref is unquantified</strong> — the fixed resistor that "limits max adjustment range" has no value, so the high-side voltage (~0.25–0.50 V) is a range, not a number (Flags F3, F4).</li>
+<li><strong>Pot-range tension in the source</strong> — the high side is quoted ~0.25–0.50 V while the wiper range is stated 0.00–0.25 V; a 0.50 V high side would allow a 0.50 V wiper (10 A) unless R_ref truly caps it — the reconciliation is not quantified (Flag F3).</li>
+<li><strong>LM358 supply rail not stated</strong> — the "&gt; 1.25 V" HIGH output implies a supply comfortably above 1.25 V, which the source does not give (Flag F5).</li>
+<li><strong>Diode unspecified</strong> — type/part number and forward-drop effects on the FB injection are not documented (Flag F6).</li>
+<li><strong>Shunt rating unknown</strong> — at the 5 A limit the 0.05 Ω shunt dissipates <strong>1.25 W</strong> (derived: I²R = 5² × 0.05); the source does not state the resistor's power rating or tolerance (Flag F7).</li>
+<li><strong>Single-loop design</strong> — no thermal protection, current readout, or foldback behavior is described in the source.</li>
+</ul>
+<hr>
+<h2>14. Precautions</h2>
+<ol>
+<li><strong>Respect the 5 A maximum limit</strong> — it is defined by 0.25 V across the 0.05 Ω shunt; do not assume headroom beyond it.</li>
+<li><strong>Turn the brass screw to set current deliberately</strong> — fully counter-clockwise = 0 A limit, fully clockwise = 5 A limit (source's end-stop definition).</li>
+<li><strong>Keep the blocking diode in the Pin-1 → FB path</strong> — without it, a LOW comparator output would drag the XL4015 FB node and disrupt CV regulation.</li>
+<li><strong>Do not defeat the shunt-to-GND return</strong> — V_sense depends on I_out flowing through 0.05 Ω to ground.</li>
+<li><strong>Verify the LM358 supply can drive &gt; 1.25 V</strong> before relying on the current-limit state (source states HIGH &gt; 1.25 V; rail unspecified — Flag F5).</li>
+<li><strong>Size the shunt for the dissipation at limit</strong> — derived 1.25 W at 5 A; use an appropriately rated part (source silent on rating — Flag F7).</li>
+<li><strong>Confirm R_ref's value when building or modifying</strong> — it bounds the high-side voltage and therefore the achievable wiper range (Flags F3, F4).</li>
+</ol>
+<hr>
+<h2>15. Enhancements, Advancements, and Future-Proofing</h2>
+<h3>15.1 Enhancements Directly Implied by the Source</h3>
+<ul>
+<li><strong>Quantify R_ref</strong> and the LM358 supply rail so the "~0.25–0.50 V" high-side range and "&gt; 1.25 V" HIGH level become exact numbers (Flags F3–F5).</li>
+<li><strong>Specify the diode</strong> (type, forward drop) in the FB injection path (Flag F6).</li>
+<li><strong>Specify shunt rating/tolerance</strong> (derived dissipation 1.25 W at 5 A) to make the 5 A limit reliable (Flag F7).</li>
+<li><strong>Add current readout</strong> — V_sense is already a linear current signal (0.05 V/A); an amplifier/meter would display I_out directly (derived from the source's V = I × R relationship).</li>
+</ul>
+<h3>15.2 Advancements Represented in the Source</h3>
+<ul>
+<li>CC/CV coexistence in one converter: a comparator + diode overlay on the existing FB node — no extra power stage.</li>
+<li>Proportional takeover: once FB &gt; 1.25 V, PWM narrowing holds V_sense exactly at V_set (closed-loop current regulation, not a hard shutdown).</li>
+</ul>
+<h3>15.3 Future-Proofing</h3>
+<ul>
+<li>The control law <code>I_out ≤ V_set / R_shunt</code> scales to other currents by changing the shunt and/or setpoint span — the architecture stays the same.</li>
+<li>The node-by-node voltage table (§7) is a reusable test plan: probe each listed node to validate any repaired or cloned board.</li>
+<li>Documented FB threshold behavior (1.25 V) is the stable reference for any future CC add-on on XL4015-family modules.</li>
+</ul>
+<hr>
+<h2>16. Cost Analysis</h2>
+<p>The chat contains <strong>no pricing figures</strong> — it documents one CC loop (XL4015, LM358, 10 kΩ pot, R_ref, 0.05 Ω shunt, diode) with no cost data. No costs are invented here (Flag F9).</p>
+<hr>
+<h2>17. User Questions and Doubts</h2>
+<h3>17.1 Asked in the Chat (verbatim)</h3>
+<p><strong>Q.</strong> "buck" — title-only request; the answer delivers the exact CC-loop schematic, voltage table, math proof, and control-state explanation for the XL4015 / LM358 module (Flag F1).</p>
+<h3>17.2 Questions This Guide Answers</h3>
+<p><strong>Q1. What is the CC loop made of?</strong>
+<strong>A.</strong> 1.25 V reference rail → R_ref → 10 kΩ CC pot → LM358 comparator inputs (set vs sense) → blocking diode → XL4015 FB; 0.05 Ω shunt from I_out to GND (§5).</p>
+<p><strong>Q2. What is the voltage at each pin?</strong>
+<strong>A.</strong> Pot Pin 3 ≈ 0.25–0.50 V · Pin 1 = 0.00 V (GND) · Pin 2 wiper = 0.00–0.25 V → LM358 Pin 3 (+) · LM358 Pin 2 (−) = 0.00–0.25 V across the shunt (§7).</p>
+<p><strong>Q3. Why is the limit 5 A?</strong>
+<strong>A.</strong> V_sense = I × R = 5 A × 0.05 Ω = 0.25 V, which equals the pot's maximum wiper voltage — so the ceiling is 5 A (§9).</p>
+<p><strong>Q4. How do I set the current limit?</strong>
+<strong>A.</strong> Brass screw on the 10 kΩ CC pot: fully counter-clockwise → 0.00 V = 0 A limit; fully clockwise → 0.25 V = 5 A limit (§9.2).</p>
+<p><strong>Q5. What happens below the setpoint?</strong>
+<strong>A.</strong> V_sense &lt; V_set → LM358 Pin 1 stays LOW (0 V) → the blocking diode prevents signal transmission → XL4015 stays in Constant Voltage Mode (§8, §10).</p>
+<p><strong>Q6. What happens at the limit?</strong>
+<strong>A.</strong> V_sense ≥ V_set → Pin 1 goes HIGH (&gt; 1.25 V) → current flows through the diode into FB → XL4015 detects FB &gt; 1.25 V → immediately reduces PWM → output voltage falls until V_sense exactly equals V_set (§8, §10).</p>
+<p><strong>Q7. What does R_ref do?</strong>
+<strong>A.</strong> It scales the 1.25 V reference down to the pot's high side and "limits max adjustment range" — its value is not given (§5, Flag F4).</p>
+<p><strong>Q8. Why is there a diode?</strong>
+<strong>A.</strong> It blocks the comparator's LOW output from affecting FB (preserving CV mode) and only conducts when Pin 1 goes HIGH to inject the CC correction (§8).</p>
+<hr>
+<h2>18. Open Items, Placeholders, and Contradictions (flags)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Type</th>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Format</td>
+<td>Title-only question</td>
+<td>The chat title is just "buck"; no separate question text — the answer's scope (CC loop of XL4015/LM358) defines the report.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Paste artifact</td>
+<td>Duplicated math rendering</td>
+<td>Source shows rendered-math fragments twice (e.g., "0.05 Ω 0.05Ω", "V sense ​ =0A×0.05Ω=0.00V", "V set ​"). Normalized to single plain equations; values unchanged.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Internal tension</td>
+<td>Pot high side vs wiper range</td>
+<td>High side stated "~0.25V – 0.50V" but wiper stated "0.00V to 0.25V" (5 A max). The R_ref note "Limits max adjustment range" appears intended to reconcile this but is not quantified. Preserved as given.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Missing value</td>
+<td>R_ref</td>
+<td>The fixed resistor's resistance is never given — only its role.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Missing value</td>
+<td>LM358 supply rail</td>
+<td>Output HIGH is stated as "&gt; 1.25V"; the LM358 V+ supply needed to reach that is not specified.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Missing spec</td>
+<td>Diode</td>
+<td>No type, part number, or forward-drop data for the FB-path diode.</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>Missing spec</td>
+<td>Shunt rating</td>
+<td>0.05 Ω value given; power rating and tolerance are not. <strong>Derived:</strong> at 5 A the shunt dissipates 1.25 W (I²R = 25 × 0.05).</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Note</td>
+<td>"brass screw"</td>
+<td>The physical adjustment interface named in the source (potentiometer wiper) — preserved.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Scope note</td>
+<td>No cost data</td>
+<td>No prices appear in the chat; §16 records this rather than inventing figures.</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Note</td>
+<td>LM358 as "(Comparator)"</td>
+<td>The source labels the LM358 explicitly as a comparator in the schematic — preserved (it is an op-amp used open-loop here).</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>19. Refinement Summary</h2>
+<h3>19.1 Structural changes made</h3>
+<ul>
+<li>Reordered the single-answer chat into a publication-grade report: Abstract → Aim/Objectives → Verbatim Title → Must/Must-Not → Schematic Architecture → Apparatus → Pin Configuration &amp; Voltage Table → Theory → Math Proof → Operating Modes → Features → Advantages → Disadvantages → Precautions → Enhancements/Future-Proofing → Cost note → Q&amp;A → Flags → this summary.</li>
+<li>Kept the ASCII schematic <strong>verbatim</strong> in a code block (its layout is the content) and converted the voltage breakdown into a Markdown table plus a connection map for cross-format readability.</li>
+<li>Normalized the paste's duplicated KaTeX-style math fragments into single plain equations (Flag F2) without changing any value.</li>
+<li>Added labeled sections the source implied: <strong>Requirements</strong>, <strong>Operating Modes</strong> (the two-state control law as a table), <strong>Precautions</strong>, <strong>Enhancements/Future-Proofing</strong>, <strong>Q&amp;A</strong>, <strong>Flags</strong> — all grounded in the pasted chat.</li>
+</ul>
+<h3>19.2 Redundancies consolidated</h3>
+<ul>
+<li>The 0.05 Ω / 0 A / 5 A math appears in both the voltage table and the proof — the proof (§9) is authoritative, the table references it.</li>
+<li>The two control states appear in the source as prose bullets — consolidated into the state table (§10) with the prose retained in §8.</li>
+<li>Pot end-stop behavior (CCW/CW) is stated once in §9.2 and referenced from §4/§14 rather than repeated.</li>
+<li>The diode's dual role (block LOW / pass HIGH) is described once in §8 and cross-referenced in §5.2 and §14.</li>
+</ul>
+<h3>19.3 Ambiguities, contradictions, and incomplete placeholders found in the source</h3>
+<ul>
+<li><strong>F1</strong> — title-only "buck" request.</li>
+<li><strong>F2</strong> — duplicated math-rendering artifacts in the paste.</li>
+<li><strong>F3</strong> — pot high-side ~0.25–0.50 V versus wiper max 0.25 V (R_ref reconciliation unquantified).</li>
+<li><strong>F4</strong> — R_ref value missing.</li>
+<li><strong>F5</strong> — LM358 supply rail missing.</li>
+<li><strong>F6</strong> — diode unspecified.</li>
+<li><strong>F7</strong> — shunt power rating/tolerance missing (derived dissipation 1.25 W at 5 A).</li>
+<li><strong>F8</strong> — "brass screw" physical detail preserved.</li>
+<li><strong>F9</strong> — no cost data.</li>
+<li><strong>F10</strong> — LM358 explicitly labeled "(Comparator)" in the source — preserved.</li>
+</ul>
+<p><em>End of report.</em></p>
+</body>
+</html>
